@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, CheckCheck, Copy, Pencil, Reply, Search, Send, Trash2 } from 'lucide-react';
+import { isSupportIdentity } from '../lib/static-api';
 
 type ChatMessage = {
   id: string;
@@ -62,7 +63,8 @@ export default function Messenger({ userEmail, isFarsi, mode }: MessengerProps) 
   const loadConversations = async () => {
     const res = await fetch(`/api/chat/conversations?email=${encodeURIComponent(email)}`);
     if (!res.ok) return;
-    const data: Conversation[] = await res.json();
+    const data = await res.json();
+    if (!Array.isArray(data)) return;
     setConversations(data);
     if (mode === 'user' && !activeIdRef.current) {
       setActiveId(`support:${email}`);
@@ -74,7 +76,8 @@ export default function Messenger({ userEmail, isFarsi, mode }: MessengerProps) 
     if (after) query.set('after', after);
     const res = await fetch(`/api/chat/messages?${query.toString()}`);
     if (!res.ok) return;
-    const data: ChatMessage[] = await res.json();
+    const data = await res.json();
+    if (!Array.isArray(data)) return;
     setMessages((current) => mergeMessages(current, data));
     data.forEach((m) => seenIds.current.add(m.id));
     await fetch('/api/chat/read', {
@@ -92,38 +95,51 @@ export default function Messenger({ userEmail, isFarsi, mode }: MessengerProps) 
       if (!closed) setLoading(false);
     };
     boot();
-    const poll = setInterval(() => {
+    const refresh = () => {
       loadConversations();
       if (activeIdRef.current) loadMessages(activeIdRef.current);
-    }, 8000);
-    const stream = new EventSource(`/api/chat/stream?email=${encodeURIComponent(email)}`);
-    stream.onmessage = (event) => {
-      const payload = JSON.parse(event.data);
-      if (!payload || payload.type === 'ready') return;
-      if (payload.type === 'message' || payload.type === 'edit' || payload.type === 'delete') {
-        const message = payload.message as ChatMessage;
-        if (payload.conversationId === activeIdRef.current) {
-          setMessages((current) => mergeMessages(current, [message]));
-          fetch('/api/chat/read', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, conversationId: payload.conversationId }),
-          });
+    };
+    const poll = setInterval(refresh, 2000);
+    const onLocalChat = () => refresh();
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === 'iranacant-static-db-v1') refresh();
+    };
+    window.addEventListener('iranacant-chat', onLocalChat);
+    window.addEventListener('storage', onStorage);
+    const staticHost = window.location.hostname.endsWith('github.io');
+    const stream = staticHost ? null : new EventSource(`/api/chat/stream?email=${encodeURIComponent(email)}`);
+    if (stream) {
+      stream.onmessage = (event) => {
+        try {
+          const payload = JSON.parse(event.data);
+          if (!payload || payload.type === 'ready') return;
+          if (payload.type === 'message' || payload.type === 'edit' || payload.type === 'delete') {
+            const message = payload.message as ChatMessage;
+            if (message && payload.conversationId === activeIdRef.current) {
+              setMessages((current) => mergeMessages(current, [message]));
+              fetch('/api/chat/read', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, conversationId: payload.conversationId }),
+              });
+            }
+          }
+          if (payload.type === 'read' && payload.conversationId === activeIdRef.current && Array.isArray(payload.messages)) {
+            const updates = new Map((payload.messages as ChatMessage[]).map((m) => [m.id, m]));
+            setMessages((current) => current.map((m) => updates.get(m.id) || m));
+          }
+          loadConversations();
+        } catch {
+          /* ignore a malformed event and keep the open conversation */
         }
-      }
-      if (payload.type === 'read' && payload.conversationId === activeIdRef.current) {
-        const updates = new Map((payload.messages as ChatMessage[]).map((m) => [m.id, m]));
-        setMessages((current) => current.map((m) => updates.get(m.id) || m));
-      }
-      loadConversations();
-    };
-    stream.onerror = () => {
-      /* EventSource reconnects on its own; the poll fills any gap. */
-    };
+      };
+    }
     return () => {
       closed = true;
       clearInterval(poll);
-      stream.close();
+      window.removeEventListener('iranacant-chat', onLocalChat);
+      window.removeEventListener('storage', onStorage);
+      stream?.close();
     };
   }, [email]);
 
@@ -139,10 +155,16 @@ export default function Messenger({ userEmail, isFarsi, mode }: MessengerProps) 
     node.scrollTop = node.scrollHeight;
   }, [messages, activeId]);
 
+  const supportLabel = isFarsi ? 'پشتیبانی' : 'Support';
+  const conversationTitle = (conv: { id: string; username?: string; email?: string }) => {
+    const counterpartIsSupport = mode === 'user' || isSupportIdentity(conv.email) || isSupportIdentity(conv.username) || conv.id === `support:${email}`;
+    if (counterpartIsSupport) return supportLabel;
+    return conv.username || (conv.email ? conv.email.split('@')[0] : supportLabel);
+  };
   const active = conversations.find((c) => c.id === activeId) || (activeId ? {
     id: activeId,
-    email: activeId.startsWith('support:') ? (activeId.slice(8) === email ? 'jasadra749@gmail.com' : activeId.slice(8)) : '',
-    username: mode === 'user' ? (isFarsi ? 'پشتیبانی' : 'Support') : activeId,
+    email: mode === 'admin' && activeId.startsWith('support:') && activeId.slice(8) !== email ? activeId.slice(8) : '',
+    username: mode === 'user' ? supportLabel : (activeId.startsWith('support:') ? activeId.slice(8).split('@')[0] : activeId),
     lastMessage: '',
     lastAt: '',
     unread: 0,
@@ -150,8 +172,9 @@ export default function Messenger({ userEmail, isFarsi, mode }: MessengerProps) 
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return conversations;
-    return conversations.filter((c) => c.username.toLowerCase().includes(q) || c.email.toLowerCase().includes(q) || c.lastMessage.toLowerCase().includes(q));
+    const list = Array.isArray(conversations) ? conversations : [];
+    if (!q) return list;
+    return list.filter((c) => (c.username || '').toLowerCase().includes(q) || (c.email || '').toLowerCase().includes(q) || (c.lastMessage || '').toLowerCase().includes(q));
   }, [conversations, search]);
 
   const openConversation = (id: string) => {
@@ -172,7 +195,7 @@ export default function Messenger({ userEmail, isFarsi, mode }: MessengerProps) 
       conversationId: activeId,
       sender: email,
       receiver: active?.email || '',
-      senderName: email.split('@')[0],
+      senderName: isSupportIdentity(email) ? (isFarsi ? 'پشتیبانی' : 'Support') : email.split('@')[0],
       text,
       replyToId: replyTo?.id || null,
       createdAtIso: new Date().toISOString(),
@@ -198,9 +221,9 @@ export default function Messenger({ userEmail, isFarsi, mode }: MessengerProps) 
           clientMessageId,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'send failed');
-      setMessages((current) => mergeMessages(current.filter((m) => m.clientMessageId !== clientMessageId || m.id === data.message.id), [data.message]));
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.message) throw new Error(data?.error || 'send failed');
+      setMessages((current) => mergeMessages(current, [data.message]));
       loadConversations();
     } catch {
       setMessages((current) => current.map((m) => m.clientMessageId === clientMessageId ? { ...m, status: 'failed', failed: true } : m));
@@ -268,12 +291,12 @@ export default function Messenger({ userEmail, isFarsi, mode }: MessengerProps) 
               className={`flex w-full items-center gap-3 border-b border-[#243342]/70 px-3 py-3 text-start ${activeId === conv.id ? 'bg-[#1C2732]' : 'hover:bg-[#1C2732]/70'}`}
             >
               <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#244A70] text-sm font-black">
-                {(conv.username || conv.email || '?')[0]?.toUpperCase()}
+                {(conversationTitle(conv) || '?')[0]?.toUpperCase()}
                 {conv.online && <span className="absolute bottom-0 end-0 h-2.5 w-2.5 rounded-full border border-[#17212B] bg-emerald-400" />}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-center justify-between gap-2">
-                  <span className="truncate text-xs font-black">{conv.username || conv.email}</span>
+                  <span className="truncate text-xs font-black">{conversationTitle(conv)}</span>
                   <span className="shrink-0 text-[10px] text-[#94A3B8]">{formatTime(conv.lastAt)}</span>
                 </span>
                 <span className="mt-0.5 flex items-center justify-between gap-2">
@@ -293,10 +316,12 @@ export default function Messenger({ userEmail, isFarsi, mode }: MessengerProps) 
               <button type="button" className="grid h-9 w-9 place-items-center rounded-xl bg-[#1C2732] md:hidden" onClick={() => setShowList(true)} aria-label={isFarsi ? 'بازگشت به فهرست' : 'Back to conversations'}>
                 <ArrowRight className={`h-4 w-4 ${isFarsi ? '' : 'rotate-180'}`} />
               </button>
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-[#243342] font-black">{(active.username || '?')[0]?.toUpperCase()}</span>
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-[#243342] font-black">{(conversationTitle(active) || '?')[0]?.toUpperCase()}</span>
               <div className="min-w-0">
-                <p className="truncate text-sm font-black">{active.username}</p>
-                <p className="truncate text-[11px] text-[#94A3B8]">{active.email}</p>
+                <p className="truncate text-sm font-black">{conversationTitle(active)}</p>
+                {mode === 'admin' && active.email && !isSupportIdentity(active.email) && (
+                  <p className="truncate text-[11px] text-[#94A3B8]">{active.email}</p>
+                )}
               </div>
             </header>
             <div
@@ -311,7 +336,9 @@ export default function Messenger({ userEmail, isFarsi, mode }: MessengerProps) 
               {loading && messages.length === 0 && <p className="py-8 text-center text-xs text-[#94A3B8]">{isFarsi ? 'در حال بارگذاری گفتگو...' : 'Loading conversation...'}</p>}
               {!loading && messages.length === 0 && <p className="py-8 text-center text-xs text-[#94A3B8]">{isFarsi ? 'هنوز پیامی نیست. اولین پیام را بنویسید.' : 'No messages yet.'}</p>}
               {messages.map((message, index) => {
-                const mine = message.sender.toLowerCase() === email;
+                const mine = (message.sender || '').toLowerCase() === email;
+                const fromSupport = mode === 'user' || isSupportIdentity(message.sender) || isSupportIdentity(message.senderName);
+                const senderLabel = mine ? '' : (fromSupport ? supportLabel : (message.senderName && !message.senderName.includes('@') ? message.senderName : (isFarsi ? 'کاربر' : 'User')));
                 const previous = messages[index - 1];
                 const showDate = !previous || dayKey(previous.createdAtIso) !== dayKey(message.createdAtIso);
                 const replied = message.replyToId ? messages.find((m) => m.id === message.replyToId) : null;
@@ -320,7 +347,7 @@ export default function Messenger({ userEmail, isFarsi, mode }: MessengerProps) 
                     {showDate && <div className="mx-auto w-fit rounded-full bg-[#1C2732] px-3 py-1 text-[10px] text-[#94A3B8]">{dayKey(message.createdAtIso)}</div>}
                     <div id={`msg-${message.id}`} className={`flex ${mine ? 'justify-end' : 'justify-start'} ${highlightId === message.id ? 'rounded-2xl ring-2 ring-[#3B82F6]' : ''}`}>
                       <div className={`max-w-[85%] sm:max-w-[70%] ${mine ? '' : 'flex items-end gap-2'}`}>
-                        {!mine && <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#243342] text-[10px] font-black">{(message.senderName || message.sender || '?')[0]?.toUpperCase()}</span>}
+                        {!mine && <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#243342] text-[10px] font-black">{(senderLabel || '?')[0]?.toUpperCase()}</span>}
                         <button
                           type="button"
                           onContextMenu={(e) => {
@@ -330,7 +357,7 @@ export default function Messenger({ userEmail, isFarsi, mode }: MessengerProps) 
                           onClick={(e) => setMenu({ id: message.id, x: e.clientX, y: e.clientY })}
                           className={`rounded-2xl px-3 py-2 text-start text-xs leading-relaxed ${mine ? 'bg-[#244A70] text-white' : 'bg-[#243342] text-[#F1F5F9]'}`}
                         >
-                          {!mine && <span className="mb-1 block text-[10px] font-black text-[#93C5FD]">{message.senderName || message.sender}</span>}
+                          {!mine && <span className="mb-1 block text-[10px] font-black text-[#93C5FD]">{senderLabel}</span>}
                           {replied && (
                             <span className="mb-1 block cursor-pointer rounded-lg bg-black/20 px-2 py-1 text-[10px] text-[#CBD5E1]" onClick={(e) => { e.stopPropagation(); jumpTo(replied.id); }}>
                               {replied.deleted ? (isFarsi ? 'پیام حذف شده' : 'Deleted') : replied.text}
@@ -401,7 +428,7 @@ export default function Messenger({ userEmail, isFarsi, mode }: MessengerProps) 
       {menu && (
         <MessageMenu
           message={messages.find((m) => m.id === menu.id)}
-          mine={messages.find((m) => m.id === menu.id)?.sender.toLowerCase() === email}
+          mine={(messages.find((m) => m.id === menu.id)?.sender || '').toLowerCase() === email}
           isFarsi={isFarsi}
           x={menu.x}
           y={menu.y}
