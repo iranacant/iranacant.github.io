@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Messenger from './Messenger';
 import { 
   Users, UserCheck, Shield, MessageSquare, FileText, Bell, Sliders, Activity, 
@@ -112,6 +112,7 @@ export default function AdminPanel({
   });
 
   const [loading, setLoading] = useState(true);
+  const fetchSeq = useRef(0);
   const [apiError, setApiError] = useState('');
   const [apiSuccess, setApiSuccess] = useState('');
 
@@ -157,9 +158,11 @@ export default function AdminPanel({
 
   // Fetch all administrative data from database JSON APIs
   const fetchAdminData = async () => {
+    const seq = ++fetchSeq.current;
     try {
       // 1. Fetch Users
       const resUsers = await fetch('/api/auth/users');
+      if (seq !== fetchSeq.current) return;
       if (resUsers.ok) {
         const users = await resUsers.json();
         if (Array.isArray(users)) {
@@ -287,7 +290,7 @@ export default function AdminPanel({
     } catch (err) {
       console.error(err);
     } finally {
-      setLoading(false);
+      if (seq === fetchSeq.current) setLoading(false);
     }
   };
 
@@ -362,8 +365,12 @@ export default function AdminPanel({
         })
       });
       const data = await res.json();
-      if (res.ok) {
-        setApiSuccess(isFarsi ? 'کاربر جدید با موفقیت ایجاد شد.' : 'User created successfully.');
+      if (res.ok && data.user) {
+        setUsersList((current) => {
+          const email = String(data.user.email || '').toLowerCase();
+          return [data.user, ...current.filter((item) => String(item.email || '').toLowerCase() !== email)];
+        });
+        setApiSuccess(isFarsi ? 'کاربر جدید در دیتابیس ذخیره شد.' : 'User saved.');
         setShowAddUserModal(false);
         setNewEmail('');
         setNewPassword('');
@@ -372,7 +379,7 @@ export default function AdminPanel({
         fetchAdminData();
         dispatchSystemLog('User Created via Admin Panel', `ایجاد کاربر جدید ${newEmail} با نقش ${newRole}`);
       } else {
-        setApiError(data.error || 'Failed to create user');
+        setApiError(data.error || (isFarsi ? 'کاربر در دیتابیس ذخیره نشد.' : 'The account was not saved.'));
       }
     } catch (err) {
       setApiError('Network connection failed');
