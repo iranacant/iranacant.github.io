@@ -273,7 +273,7 @@ export default function Home({ isFarsi, setCurrentTab, usdToTomanRate, userEmail
           </div>
 
           <img
-            src="/hero/device.png"
+            src={`${import.meta.env.BASE_URL}hero/device.png`}
             alt={isFarsi ? 'نمای اپ ایران اکانت روی موبایل' : 'Iran Account on a phone'}
             className="mx-auto w-full max-w-xl object-contain drop-shadow-[0_24px_50px_rgba(88,28,235,0.35)]"
           />

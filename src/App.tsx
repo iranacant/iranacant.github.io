@@ -12,7 +12,8 @@ import AdminPanel from './components/AdminPanel';
 import EscrowCaseView from './components/EscrowCaseView';
 import { PricingFormulas } from './types';
 import { ValuationTicket } from './data';
-import { isAdminRole } from './lib/auth';
+import { isAdminPath, isAdminRole, sitePath } from './lib/auth';
+import { PAGES_ADMIN } from './lib/static-api';
 import GoogleAuthButton from './components/GoogleAuthButton';
 import { ShieldCheck, Lock, Compass, Languages, Laptop, Search, Sparkles, X, FileText, Sliders, Activity } from 'lucide-react';
 
@@ -24,12 +25,12 @@ export default function App() {
     return match ? match[1] : null;
   });
   const [isAdminRoute, setIsAdminRoute] = useState<boolean>(() => {
-    return window.location.pathname.startsWith('/admin');
+    return isAdminPath();
   });
 
   useEffect(() => {
     const handleLocationChange = () => {
-      setIsAdminRoute(window.location.pathname.startsWith('/admin'));
+      setIsAdminRoute(isAdminPath());
       const match = window.location.pathname.match(/^\/cases\/([A-Za-z0-9-]+)/);
       setActiveCaseId(match ? match[1] : null);
     };
@@ -236,7 +237,7 @@ export default function App() {
       
       const isAdmin = isAdminRole(data.role);
       if (isAdmin) {
-        window.history.pushState(null, '', '/admin');
+        window.history.pushState(null, '', sitePath('/admin'));
         setIsAdminRoute(true);
       } else {
         setCurrentTab('profile');
@@ -259,8 +260,8 @@ export default function App() {
     setUserRole(null);
     localStorage.removeItem('userEmail');
     localStorage.removeItem('userRole');
-    if (window.location.pathname.startsWith('/admin')) {
-      window.history.pushState(null, '', '/');
+    if (isAdminPath()) {
+      window.history.pushState(null, '', sitePath('/'));
       setIsAdminRoute(false);
     }
     setCurrentTab('home');
@@ -773,7 +774,7 @@ export default function App() {
             userEmail={userEmail}
             isFarsi={isFarsi}
             onBack={() => {
-              window.history.pushState({}, '', '/');
+              window.history.pushState({}, '', sitePath('/'));
             }}
           />
         ) : (
@@ -889,13 +890,13 @@ export default function App() {
           <p className="text-xs font-bold text-slate-900 dark:text-white">{isFarsi ? 'نمادهای اعتماد و پرداخت' : 'Trust and payment badges'}</p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <a href="https://blupay.me" target="_blank" rel="noreferrer" className="flex h-16 items-center rounded-xl bg-white px-3 shadow-sm" title="BluPay">
-              <img src="/badges/blupay.png" alt="BluPay" className="h-10 w-auto" />
+              <img src={`${import.meta.env.BASE_URL}badges/blupay.png`} alt="BluPay" className="h-10 w-auto" />
             </a>
             <a href="https://enamad.ir" target="_blank" rel="noreferrer" className="flex h-16 items-center rounded-xl bg-white px-3 shadow-sm" title="eNAMAD">
-              <img src="/badges/enamad.png" alt="نماد اعتماد الکترونیکی" className="h-14 w-auto" />
+              <img src={`${import.meta.env.BASE_URL}badges/enamad.png`} alt="نماد اعتماد الکترونیکی" className="h-14 w-auto" />
             </a>
             <a href="https://samandehi.ir" target="_blank" rel="noreferrer" className="flex h-16 items-center rounded-xl bg-white px-3 shadow-sm" title="ساماندهی">
-              <img src="/badges/samandehi.png" alt="نماد ساماندهی" className="h-14 w-auto" />
+              <img src={`${import.meta.env.BASE_URL}badges/samandehi.png`} alt="نماد ساماندهی" className="h-14 w-auto" />
             </a>
           </div>
         </div>
@@ -1006,6 +1007,13 @@ export default function App() {
             >
               {loginError && (
                 <p className="p-2 bg-red-500/10 text-red-400 border border-red-500/20 rounded-lg text-[10px] font-semibold">{loginError}</p>
+              )}
+              {window.location.hostname.endsWith('github.io') && !isRegisterMode && (
+                <p className="rounded-lg border border-slate-700 bg-slate-950/60 p-2 text-[10px] leading-5 text-slate-300">
+                  {isFarsi ? 'مدیر این نسخه:' : 'Admin on this copy:'} {PAGES_ADMIN.email}
+                  <br />
+                  {isFarsi ? 'رمز:' : 'Password:'} {PAGES_ADMIN.password}
+                </p>
               )}
 
               {(!isRegisterMode || registerStep === 1) && (
@@ -1124,7 +1132,7 @@ export default function App() {
                   localStorage.setItem('userEmail', data.email);
                   localStorage.setItem('userRole', data.role);
                   if (isAdminRole(data.role)) {
-                    window.history.pushState(null, '', '/admin');
+                    window.history.pushState(null, '', sitePath('/admin'));
                     setIsAdminRoute(true);
                   } else {
                     setCurrentTab('profile');

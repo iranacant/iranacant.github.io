@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Copy, CreditCard, ExternalLink, Plus, X } from 'lucide-react';
 
 const PAY_URL = 'https://blupay.me/pos/20b3dc52-abe9-4f73-9371-bd22d568f412';
@@ -34,7 +34,7 @@ export default function PaymentsPanel({ userEmail, isFarsi }: { userEmail: strin
     load();
   }, [userEmail]);
 
-  const createPayment = async (e: React.FormEvent) => {
+  const createPayment = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
     const value = Number(amount);
