@@ -790,7 +790,7 @@ export default function AdminPanel({
           {/* User Info Card inside Sidebar */}
           <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800/60">
             <p className="text-[10px] text-purple-400 font-black tracking-widest">{adminRole} NODE</p>
-            <p className="text-xs font-black truncate text-slate-200 mt-0.5">{userEmail}</p>
+            <p className="text-xs font-black truncate text-slate-200 mt-0.5">{isFarsi ? 'پشتیبانی' : 'Support'}</p>
           </div>
 
           {/* Navigation Links */}

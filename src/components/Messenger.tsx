@@ -55,10 +55,26 @@ export default function Messenger({ userEmail, isFarsi, mode }: MessengerProps) 
   const scrollerRef = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
   const seenIds = useRef<Set<string>>(new Set());
+  const draftRef = useRef('');
 
   useEffect(() => {
     activeIdRef.current = activeId;
   }, [activeId]);
+
+  useEffect(() => {
+    draftRef.current = draft;
+  }, [draft]);
+
+  useEffect(() => {
+    if (mode !== 'admin') return;
+    const incoming = conversations.find((item) => item.unread > 0);
+    const target = incoming || (!activeIdRef.current ? conversations.find((item) => item.lastMessage) : undefined);
+    if (!target || activeIdRef.current === target.id) return;
+    if (incoming && draftRef.current.trim()) return;
+    activeIdRef.current = target.id;
+    setActiveId(target.id);
+    setShowList(false);
+  }, [conversations, mode]);
 
   const loadConversations = async () => {
     const res = await fetch(`/api/chat/conversations?email=${encodeURIComponent(email)}`);
