@@ -1,0 +1,83 @@
+// prisma/schema.prisma
+// Production-ready database schema for "Iran Account" (Game Account Valuation Platform)
+// Optimized for PostgreSQL and Prisma ORM
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-id"
+}
+
+enum GameType {
+  COD
+  COC
+  EFOOTBALL
+}
+
+enum TicketStatus {
+  PENDING_REVIEW  // Primarily for eFootball uploads awaiting manual admin assessment
+  REVIEWED        // Admin assessed valuation completed
+  OPEN            // Support tickets awaiting admin response
+  CLOSED          // Solved case
+}
+
+enum MessageSender {
+  USER
+  ADMIN
+}
+
+model ValuationFormula {
+  id              String   @id @default(uuid())
+  game            GameType @unique
+  baseMultiplier  Float    @default(1.0)
+  levelFactor     Float    @default(0.25) // CoD Level or CoC TH level weight
+  premiumFactor   Float    @default(45.0) // Mythic skin weight or Coc Hero weight
+  epicFactor      Float    @default(2.50) // Epic skin weight or Coc Wall weight
+  updatedAt       DateTime @updatedAt
+}
+
+model ValuationTicket {
+  id              String            @id @default(uuid())
+  userEmail       String
+  game            GameType
+  status          TicketStatus      @default(PENDING_REVIEW)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  
+  // Structured input data (JSON) to handle diverse gaming stats
+  // CoD: level, mythicSkins, legendarySkins, epicSkins, hasDamascus, etc.
+  // CoC: townHall, heroesTotalLevel, wallPercent, builderHall, etc.
+  // eFootball: teamStrength, epicPlayers, gpPoints, etc.
+  inputData       Json
+
+  // eFootball screenshot reference (URL stored securely in Cloud Storage / S3)
+  screenshotUrl   String?
+  
+  // Final assessed value (written by admin during review)
+  assessedValueUsd Float?
+  assessedValueIrr Float?           // Value in Iranian Rials/Tomans
+  adminComment    String?
+
+  // Support messages within this valuation ticket
+  messages        TicketMessage[]
+}
+
+model TicketMessage {
+  id          String           @id @default(uuid())
+  ticketId    String
+  ticket      ValuationTicket  @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  sender      MessageSender
+  text        String
+  createdAt   DateTime         @default(now())
+}
+
+model AdminSession {
+  id          String   @id @default(uuid())
+  token       String   @unique
+  adminEmail  String
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+}

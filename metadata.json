@@ -1,0 +1,6 @@
+{
+  "name": "Iran Account",
+  "description": "High-end, 3D-inspired game account valuation and estimation platform for Call of Duty, Clash of Clans, and eFootball with secure reviews, RTL/LTR support, and custom pricing formula management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

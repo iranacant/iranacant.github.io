@@ -1,0 +1,17 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Iran Account - Private Data
+database.json
+uploads/
+.cursor/
+
+# Local runtime files
+dev-server.err.log
+dev-server.log

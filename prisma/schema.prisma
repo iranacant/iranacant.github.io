@@ -1,0 +1,643 @@
+// Iran Account — Production PostgreSQL Schema
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ───────────────────────────────────────────────────────────────────
+
+enum UserStatus {
+  Active
+  Suspended
+  Banned
+}
+
+enum KycStatus {
+  Not_Started
+  Pending
+  Verified
+  Rejected
+}
+
+enum TicketStatus {
+  Open
+  Pending_Review
+  Reviewed
+  Closed
+}
+
+enum MessageSender {
+  user
+  admin
+  system
+}
+
+enum PaymentStatus {
+  Pending
+  Success
+  Failed
+  Rejected
+}
+
+enum DealStatus {
+  Pending
+  Under_Review
+  Paid
+  Delivered
+  Completed
+  Disputed
+  Cancelled
+}
+
+enum AuditAction {
+  LOGIN
+  LOGOUT
+  REGISTER
+  PASSWORD_CHANGE
+  PASSWORD_RESET
+  PROFILE_UPDATE
+  USER_BAN
+  USER_SUSPEND
+  USER_CREATE
+  USER_DELETE
+  ADMIN_CREATE
+  ADMIN_DELETE
+  TICKET_CREATE
+  TICKET_UPDATE
+  CASE_CREATE
+  CASE_STATUS
+  CASE_MESSAGE
+  PAYMENT_APPROVE
+  PAYMENT_REJECT
+  SETTINGS_UPDATE
+  BROADCAST
+  OTHER
+}
+
+// ─── RBAC ────────────────────────────────────────────────────────────────────
+
+model Role {
+  id          String           @id @default(uuid()) @db.Uuid
+  name        String           @unique
+  description String?
+  permissions RolePermission[]
+  users       User[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  deletedAt   DateTime?
+
+  @@index([deletedAt])
+}
+
+model Permission {
+  id          String           @id @default(uuid()) @db.Uuid
+  key         String           @unique
+  description String?
+  roles       RolePermission[]
+  createdAt   DateTime         @default(now())
+}
+
+model RolePermission {
+  roleId       String     @db.Uuid
+  permissionId String     @db.Uuid
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+// ─── Users & Auth ────────────────────────────────────────────────────────────
+
+model User {
+  id              String    @id @default(uuid()) @db.Uuid
+  email           String    @unique
+  passwordHash    String
+  username        String?
+  mobile          String?
+  avatar          String?
+  roleId          String?   @db.Uuid
+  role            Role?     @relation(fields: [roleId], references: [id])
+  legacyRole      String    @default("USER")
+  status          UserStatus @default(Active)
+  isBanned        Boolean   @default(false)
+  isVerifiedEmail Boolean   @default(false)
+  isVerifiedMobile Boolean  @default(false)
+  is2FAEnabled    Boolean   @default(false)
+  walletBalance   Float     @default(0)
+  kycStatus       KycStatus @default(Not_Started)
+  kycDetails      Json?
+  notes           String?
+  trustScore      Int       @default(0)
+  completedTrades Int       @default(0)
+  responseTime    String?
+  userLevel       String?
+  badges          Json      @default("[]")
+  wishlist        Json      @default("[]")
+  lastActivity    DateTime?
+  isOnline        Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  deletedAt       DateTime?
+
+  sessions         Session[]
+  refreshTokens    RefreshToken[]
+  securityLogs     SecurityLog[]
+  connectedDevices ConnectedDevice[]
+  notifications    Notification[]
+  orders           Order[]
+  tickets          Ticket[]
+  escrowCases      EscrowCase[]     @relation("CaseOwner")
+  managedCases     EscrowCase[]     @relation("CaseManager")
+  chatSent         ChatMessage[]    @relation("ChatSender")
+  chatReceived     ChatMessage[]    @relation("ChatReceiver")
+  payments         Payment[]
+  walletTx         WalletTransaction[]
+  auditLogs        AuditLog[]
+  passwordResets   PasswordResetToken[]
+  emailVerifications EmailVerificationToken[]
+  otpCodes         OtpCode[]
+
+  @@index([email])
+  @@index([status])
+  @@index([deletedAt])
+  @@index([legacyRole])
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  ip        String?
+  userAgent String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  revokedAt DateTime?
+
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+}
+
+model EmailVerificationToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  verifiedAt DateTime?
+  createdAt DateTime @default(now())
+}
+
+model OtpCode {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  code      String
+  purpose   String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId, purpose])
+}
+
+model SecurityLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ip        String?
+  device    String?
+  action    String
+  status    String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model ConnectedDevice {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @db.Uuid
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  os         String?
+  browser    String?
+  lastIp     String?
+  lastActive DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+}
+
+// ─── Notifications ───────────────────────────────────────────────────────────
+
+model Notification {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text      String
+  type      String   @default("info")
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, read])
+  @@index([createdAt])
+}
+
+// ─── Tickets (Valuation & Support) ───────────────────────────────────────────
+
+model Ticket {
+  id               String        @id @default(uuid()) @db.Uuid
+  legacyId         String?       @unique
+  userId           String        @db.Uuid
+  user             User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game             String
+  status           TicketStatus  @default(Pending_Review)
+  details          Json          @default("{}")
+  screenshotUrl    String?
+  assessedValueUsd Float?
+  adminComment     String?
+  caseId           String?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  deletedAt        DateTime?
+  messages         TicketMessage[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@index([deletedAt])
+}
+
+model TicketMessage {
+  id        String        @id @default(uuid()) @db.Uuid
+  ticketId  String        @db.Uuid
+  ticket    Ticket        @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  sender    MessageSender
+  text      String
+  createdAt DateTime      @default(now())
+
+  @@index([ticketId])
+}
+
+// ─── Escrow Cases ────────────────────────────────────────────────────────────
+
+model EscrowCase {
+  id            String   @id @default(uuid()) @db.Uuid
+  caseNumber    String   @unique
+  userId        String   @db.Uuid
+  user          User     @relation("CaseOwner", fields: [userId], references: [id], onDelete: Cascade)
+  managerId     String?  @db.Uuid
+  manager       User?    @relation("CaseManager", fields: [managerId], references: [id], onDelete: SetNull)
+  status        String   @default("ثبت شده")
+  priority      String   @default("Medium")
+  requestType   String   @default("واسطه‌گری آنلاین")
+  paymentStatus String   @default("Awaiting Payment")
+  authStatus    String   @default("Not Verified")
+  remainingTime String?
+  details       Json     @default("{}")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  deletedAt     DateTime?
+
+  timeline      CaseTimelineStep[]
+  messages      CaseMessage[]
+  internalNotes CaseInternalNote[]
+  history       CaseHistoryEvent[]
+
+  @@index([userId])
+  @@index([managerId])
+  @@index([status])
+  @@index([caseNumber])
+}
+
+model CaseTimelineStep {
+  id        String     @id @default(uuid()) @db.Uuid
+  caseId    String     @db.Uuid
+  case      EscrowCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  key       String
+  title     String
+  done      Boolean    @default(false)
+  doneAt    DateTime?
+  sortOrder Int        @default(0)
+
+  @@index([caseId])
+}
+
+model CaseMessage {
+  id         String        @id @default(uuid()) @db.Uuid
+  caseId     String        @db.Uuid
+  case       EscrowCase    @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  senderId   String?       @db.Uuid
+  senderRole MessageSender @default(user)
+  senderName String?
+  text       String?
+  fileUrl    String?
+  fileName   String?
+  fileType   String?
+  replyToId  String?
+  isSeen     Boolean       @default(false)
+  createdAt  DateTime      @default(now())
+  deletedAt  DateTime?
+
+  @@index([caseId, createdAt])
+}
+
+model CaseInternalNote {
+  id        String     @id @default(uuid()) @db.Uuid
+  caseId    String     @db.Uuid
+  case      EscrowCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  adminId   String     @db.Uuid
+  text      String
+  createdAt DateTime   @default(now())
+
+  @@index([caseId])
+}
+
+model CaseHistoryEvent {
+  id          String     @id @default(uuid()) @db.Uuid
+  caseId      String     @db.Uuid
+  case        EscrowCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  action      String
+  description String
+  actorEmail  String?
+  createdAt   DateTime   @default(now())
+
+  @@index([caseId, createdAt])
+}
+
+// ─── Deals & Marketplace ─────────────────────────────────────────────────────
+
+model Deal {
+  id            String     @id @default(uuid()) @db.Uuid
+  legacyId      String?    @unique
+  buyerEmail    String
+  sellerEmail   String
+  title         String
+  game          String?
+  price         Float
+  originalPrice Float
+  status        DealStatus @default(Pending)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  deletedAt     DateTime?
+
+  timeline DealTimelineEntry[]
+  offers   DealOffer[]
+  chat     DealMessage[]
+
+  @@index([buyerEmail])
+  @@index([sellerEmail])
+  @@index([status])
+}
+
+model DealTimelineEntry {
+  id       String     @id @default(uuid()) @db.Uuid
+  dealId   String     @db.Uuid
+  deal     Deal       @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  status   DealStatus
+  title    String
+  titleEn  String?
+  createdAt DateTime  @default(now())
+}
+
+model DealOffer {
+  id        String   @id @default(uuid()) @db.Uuid
+  dealId    String   @db.Uuid
+  deal      Deal     @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  userEmail String
+  amount    Float
+  status    String   @default("Pending")
+  createdAt DateTime @default(now())
+}
+
+model DealMessage {
+  id        String        @id @default(uuid()) @db.Uuid
+  dealId    String        @db.Uuid
+  deal      Deal          @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  sender    MessageSender
+  text      String
+  createdAt DateTime      @default(now())
+}
+
+model MarketplaceListing {
+  id        String   @id @default(uuid()) @db.Uuid
+  legacyId  String?  @unique
+  title     String
+  titleEn   String?
+  game      String
+  price     Float
+  ownerEmail String
+  details   Json     @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+
+  priceHistory PriceHistoryEntry[]
+
+  @@index([ownerEmail])
+  @@index([game])
+}
+
+model PriceHistoryEntry {
+  id        String             @id @default(uuid()) @db.Uuid
+  listingId String             @db.Uuid
+  listing   MarketplaceListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  price     Float
+  recordedAt DateTime          @default(now())
+}
+
+// ─── Payments & Wallet ───────────────────────────────────────────────────────
+
+model Payment {
+  id        String        @id @default(uuid()) @db.Uuid
+  legacyId  String?       @unique
+  userId    String        @db.Uuid
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount    Float
+  status    PaymentStatus @default(Pending)
+  gateway   String?
+  metadata  Json?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([status])
+}
+
+model WalletTransaction {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @db.Uuid
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type       String
+  amount     Float
+  status     String
+  cardNumber String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model Order {
+  id        String   @id @default(uuid()) @db.Uuid
+  legacyId  String?  @unique
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  amount    Float
+  status    String   @default("در حال بررسی")
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// ─── Chat ────────────────────────────────────────────────────────────────────
+
+model ChatMessage {
+  id         String   @id @default(uuid()) @db.Uuid
+  senderId   String   @db.Uuid
+  sender     User     @relation("ChatSender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiverId String   @db.Uuid
+  receiver   User     @relation("ChatReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  text       String?
+  fileUrl    String?
+  read       Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  editedAt   DateTime?
+  deletedAt  DateTime?
+
+  @@index([senderId, receiverId])
+  @@index([createdAt])
+}
+
+// ─── Catalog & Settings ──────────────────────────────────────────────────────
+
+model Game {
+  id        String   @id @default(uuid()) @db.Uuid
+  legacyId  String?  @unique
+  name      String
+  nameFa    String
+  logo      String?
+  category  String?
+  platforms Json     @default("[]")
+  features  Json     @default("[]")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+}
+
+model ValuationFormula {
+  id                 String   @id @default(uuid()) @db.Uuid
+  codLevelMultiplier Float    @default(0.15)
+  codMythicMultiplier Float   @default(55)
+  codLegendaryMultiplier Float @default(15)
+  codEpicMultiplier  Float    @default(1.2)
+  codBpMultiplier    Float    @default(4)
+  codDamascusBonus   Float    @default(45)
+  cocThBasePrice14   Float    @default(180)
+  cocThBasePrice15   Float    @default(240)
+  cocThBasePrice16   Float    @default(310)
+  cocHeroMultiplier  Float    @default(0.8)
+  cocWallMultiplier  Float    @default(50)
+  updatedAt          DateTime @updatedAt
+}
+
+model SiteSetting {
+  id        String   @id @default(uuid()) @db.Uuid
+  key       String   @unique @default("global")
+  data      Json
+  updatedAt DateTime @updatedAt
+}
+
+// ─── System ──────────────────────────────────────────────────────────────────
+
+model AuditLog {
+  id        String      @id @default(uuid()) @db.Uuid
+  userId    String?     @db.Uuid
+  user      User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  email     String?
+  action    AuditAction @default(OTHER)
+  details   String?
+  ip        String?
+  device    String?
+  createdAt DateTime    @default(now())
+
+  @@index([createdAt])
+  @@index([action])
+  @@index([email])
+}
+
+model SystemError {
+  id        String   @id @default(uuid()) @db.Uuid
+  path      String
+  message   String
+  status    String   @default("Active")
+  createdAt DateTime @default(now())
+  resolvedAt DateTime?
+
+  @@index([status])
+}
+
+model BackupRecord {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  sizeBytes Int?
+  createdAt DateTime @default(now())
+}
+
+model SmsLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  sender    String?
+  recipient String?
+  text      String
+  createdAt DateTime @default(now())
+}
+
+model FileUpload {
+  id           String   @id @default(uuid()) @db.Uuid
+  originalName String
+  storedPath   String   @unique
+  mimeType     String?
+  sizeBytes    Int?
+  uploadedBy   String?
+  entityType   String?
+  entityId     String?
+  createdAt    DateTime @default(now())
+
+  @@index([entityType, entityId])
+}
+
+model ExchangeRateCache {
+  id           String   @id @default(uuid()) @db.Uuid
+  usdToToman   Float
+  source       String
+  rawPayload   Json?
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+}
