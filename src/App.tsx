@@ -13,7 +13,6 @@ import EscrowCaseView from './components/EscrowCaseView';
 import { PricingFormulas } from './types';
 import { ValuationTicket } from './data';
 import { isAdminPath, isAdminRole, sitePath } from './lib/auth';
-import { PAGES_ADMIN } from './lib/static-api';
 import GoogleAuthButton from './components/GoogleAuthButton';
 import { ShieldCheck, Lock, Compass, Languages, Laptop, Search, Sparkles, X, FileText, Sliders, Activity } from 'lucide-react';
 
@@ -1007,13 +1006,6 @@ export default function App() {
             >
               {loginError && (
                 <p className="p-2 bg-red-500/10 text-red-400 border border-red-500/20 rounded-lg text-[10px] font-semibold">{loginError}</p>
-              )}
-              {window.location.hostname.endsWith('github.io') && !isRegisterMode && (
-                <p className="rounded-lg border border-slate-700 bg-slate-950/60 p-2 text-[10px] leading-5 text-slate-300">
-                  {isFarsi ? 'مدیر این نسخه:' : 'Admin on this copy:'} {PAGES_ADMIN.email}
-                  <br />
-                  {isFarsi ? 'رمز:' : 'Password:'} {PAGES_ADMIN.password}
-                </p>
               )}
 
               {(!isRegisterMode || registerStep === 1) && (
