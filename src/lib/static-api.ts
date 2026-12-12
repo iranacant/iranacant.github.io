@@ -14,6 +14,11 @@ type StaticUser = {
   username: string;
   mobile: string;
   avatar: string;
+  walletBalance?: number;
+  isBanned?: boolean;
+  status?: string;
+  createdAt?: string;
+  deleted?: boolean;
 };
 
 const KEY = 'iranacant-static-db-v1';
@@ -72,7 +77,29 @@ function loadDb(): StaticDb {
 }
 
 function saveDb(db: StaticDb) {
-  localStorage.setItem(KEY, JSON.stringify(db));
+  let stored: StaticDb | null = null;
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) stored = JSON.parse(raw);
+  } catch {
+    stored = null;
+  }
+  const users = new Map<string, StaticUser>();
+  for (const user of stored?.users || []) users.set(user.email.toLowerCase(), user);
+  for (const user of db.users) users.set(user.email.toLowerCase(), { ...users.get(user.email.toLowerCase()), ...user });
+  const messages = new Map<string, ChatMessage>();
+  for (const message of stored?.chatMessages || []) messages.set(message.id, message);
+  for (const message of db.chatMessages || []) messages.set(message.id, { ...messages.get(message.id), ...message });
+  const next: StaticDb = {
+    users: Array.from(users.values()),
+    tickets: db.tickets?.length ? db.tickets : (stored?.tickets || []),
+    chatMessages: Array.from(messages.values()),
+  };
+  localStorage.setItem(KEY, JSON.stringify(next));
+  db.users = next.users;
+  db.chatMessages = next.chatMessages;
+  db.tickets = next.tickets;
+  window.dispatchEvent(new Event('iranacant-db'));
   window.dispatchEvent(new Event('iranacant-chat'));
 }
 
@@ -90,6 +117,27 @@ function publicUser(user: StaticUser) {
     username: user.username,
     mobile: user.mobile,
     avatar: user.avatar,
+    walletBalance: user.walletBalance || 0,
+    isBanned: Boolean(user.isBanned),
+    status: user.status || (user.isBanned ? 'Banned' : 'Active'),
+    createdAt: user.createdAt || '',
+  };
+}
+
+function accountFrom(input: Partial<StaticUser> & { email: string; password: string }): StaticUser {
+  const email = cleanEmail(input.email);
+  return {
+    email,
+    password: String(input.password),
+    role: input.role || 'USER',
+    username: String(input.username || email.split('@')[0] || 'کاربر'),
+    mobile: String(input.mobile || ''),
+    avatar: input.avatar || '👤',
+    walletBalance: Number(input.walletBalance || 0),
+    isBanned: Boolean(input.isBanned),
+    status: input.status || 'Active',
+    createdAt: input.createdAt || new Date().toISOString().slice(0, 10),
+    deleted: false,
   };
 }
 
@@ -136,7 +184,7 @@ function handleChat(path: string, params: URLSearchParams, method: string, body:
     if (!isAdminRole(user.role)) grouped.set(`support:${email}`, grouped.get(`support:${email}`) || null);
     if (isAdminRole(user.role)) {
       for (const person of db.users) {
-        if (isAdminRole(person.role)) continue;
+        if (person.deleted || isAdminRole(person.role)) continue;
         const id = `support:${person.email.toLowerCase()}`;
         if (!grouped.has(id)) grouped.set(id, null);
       }
@@ -275,7 +323,7 @@ async function handleApi(path: string, params: URLSearchParams, init?: RequestIn
   if (path === '/api/auth/login' && method === 'POST') {
     const email = String(body.email || '').trim().toLowerCase();
     const user = db.users.find((item: StaticUser) => item.email.toLowerCase() === email || item.username.toLowerCase() === email);
-    if (!user || user.password !== body.password) {
+    if (!user || user.deleted || user.password !== body.password) {
       return json({ error: 'ایمیل یا رمز عبور نادرست است.' }, 401);
     }
     return json(publicUser(user));
@@ -284,24 +332,77 @@ async function handleApi(path: string, params: URLSearchParams, init?: RequestIn
   if (path === '/api/auth/register' && method === 'POST') {
     const email = String(body.email || '').trim().toLowerCase();
     if (!email || !body.password) return json({ error: 'ایمیل و رمز عبور الزامی است.' }, 400);
-    if (db.users.some((item: StaticUser) => item.email.toLowerCase() === email)) {
-      return json({ error: 'این ایمیل قبلاً ثبت شده است.' }, 409);
-    }
-    const user: StaticUser = {
+    const user = accountFrom({
       email,
       password: String(body.password),
       role: 'USER',
       username: String(body.username || email.split('@')[0]),
       mobile: String(body.mobile || ''),
-      avatar: '👤',
-    };
-    db.users.push(user);
+    });
+    const existing = db.users.find((item: StaticUser) => item.email.toLowerCase() === email);
+    if (existing && !existing.deleted) return json({ error: 'این ایمیل قبلاً ثبت شده است.' }, 409);
+    if (existing) Object.assign(existing, user);
+    else db.users.push(user);
     saveDb(db);
     return json(publicUser(user));
   }
 
   if (path === '/api/auth/users' && method === 'GET') {
-    return json(db.users.map(publicUser));
+    return json(db.users.filter((user) => !user.deleted).map(publicUser));
+  }
+
+  const adminUserAction = path.match(/^\/api\/admin\/users\/([^/]+)\/(action|delete)$/);
+  if (adminUserAction && method === 'POST') {
+    const email = cleanEmail(decodeURIComponent(adminUserAction[1]));
+    const user = db.users.find((item) => item.email.toLowerCase() === email && !item.deleted);
+    if (!user) return json({ error: 'کاربر یافت نشد.' }, 404);
+    if (adminUserAction[2] === 'delete') {
+      user.deleted = true;
+      saveDb(db);
+      return json({ success: true });
+    }
+    const action = String(body.action || '').toLowerCase();
+    const payload = body.payload || {};
+    if (action === 'ban') {
+      user.isBanned = true;
+      user.status = 'Banned';
+    } else if (action === 'suspend') {
+      user.status = 'Suspended';
+    } else if (action === 'unban' || action === 'activate') {
+      user.isBanned = false;
+      user.status = 'Active';
+    } else if (action === 'edit') {
+      if (payload.username !== undefined) user.username = String(payload.username);
+      if (payload.mobile !== undefined) user.mobile = String(payload.mobile);
+      if (payload.role !== undefined) user.role = String(payload.role);
+    } else if (action === 'change_password' && payload.password) {
+      user.password = String(payload.password);
+    } else if (action === 'change_wallet') {
+      user.walletBalance = Number(payload.walletBalance || 0);
+    }
+    saveDb(db);
+    return json({ success: true, user: publicUser(user) });
+  }
+
+  if (path === '/api/admin/users/create' && method === 'POST') {
+    const email = cleanEmail(body.email);
+    if (!email || !body.password) return json({ error: 'ایمیل و رمز عبور الزامی است.' }, 400);
+    if (db.users.some((item) => item.email.toLowerCase() === email && !item.deleted)) {
+      return json({ error: 'این ایمیل قبلاً ثبت شده است.' }, 409);
+    }
+    const user = accountFrom({
+      email,
+      password: String(body.password),
+      username: body.username,
+      mobile: body.mobile,
+      role: body.role || 'USER',
+      walletBalance: body.walletBalance,
+    });
+    const existing = db.users.find((item) => item.email.toLowerCase() === email);
+    if (existing) Object.assign(existing, user);
+    else db.users.push(user);
+    saveDb(db);
+    return json({ success: true, user: publicUser(user) });
   }
 
   const profileMatch = path.match(/^\/api\/users\/([^/]+)\/profile$/);

@@ -162,16 +162,16 @@ export default function AdminPanel({
       const resUsers = await fetch('/api/auth/users');
       if (resUsers.ok) {
         const users = await resUsers.json();
-        setUsersList(users);
-        
-        // Find current logged admin role
-        const currentAdmin = users.find((u: any) => u.email.toLowerCase() === userEmail.toLowerCase());
-        if (currentAdmin) {
-          setAdminProfile(currentAdmin);
-          if (currentAdmin.role === 'Super Admin' || currentAdmin.role === 'ADMIN') {
-            setAdminRole(currentAdmin.role === 'ADMIN' ? 'Admin' : 'Super Admin');
-          } else {
-            setAdminRole((currentAdmin.role as any) || 'Admin');
+        if (Array.isArray(users)) {
+          setUsersList(users);
+          const currentAdmin = users.find((u: any) => u.email?.toLowerCase() === userEmail.toLowerCase());
+          if (currentAdmin) {
+            setAdminProfile(currentAdmin);
+            if (currentAdmin.role === 'Super Admin' || currentAdmin.role === 'ADMIN') {
+              setAdminRole(currentAdmin.role === 'ADMIN' ? 'Admin' : 'Super Admin');
+            } else {
+              setAdminRole((currentAdmin.role as any) || 'Admin');
+            }
           }
         }
       }
@@ -306,13 +306,23 @@ export default function AdminPanel({
 
   useEffect(() => {
     fetchAdminData();
+    const refresh = () => fetchAdminData();
+    window.addEventListener('iranacant-db', refresh);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === 'iranacant-static-db-v1') refresh();
+    };
+    window.addEventListener('storage', onStorage);
     const interval = setInterval(() => {
       fetchAdminData();
       if (selectedUserEmail) {
         fetchActiveChatMessages(selectedUserEmail);
       }
     }, 4000);
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('iranacant-db', refresh);
+      window.removeEventListener('storage', onStorage);
+    };
   }, [userEmail, selectedUserEmail]);
 
   // RBAC Access Control checking
@@ -1025,6 +1035,11 @@ export default function AdminPanel({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/65">
+                  {filteredUsers.length === 0 && (
+                    <tr>
+                      <td colSpan={6} className="p-8 text-center text-slate-400">{isFarsi ? 'هنوز کاربری در دیتابیس ثبت نشده است.' : 'No accounts have been saved yet.'}</td>
+                    </tr>
+                  )}
                   {filteredUsers.map((user) => (
                     <tr key={user.email} className="hover:bg-slate-950/30 transition">
                       <td className="p-4">
