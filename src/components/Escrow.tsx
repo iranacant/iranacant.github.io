@@ -28,7 +28,7 @@ export default function Escrow({ isFarsi, onAddEscrowTicket }: EscrowProps) {
       setError(
         isFarsi
           ? 'لطفاً تمامی فیلدهای الزامی (شماره تماس، آیدی پلتفرم و جزئیات معامله) را تکمیل فرمایید.'
-          : 'Please complete all required fields (phone, platform ID, and deal details).'
+          : 'Please complete all required fields (phone, platform ID, and deal details).',
       );
       return;
     }
@@ -50,8 +50,9 @@ export default function Escrow({ isFarsi, onAddEscrowTicket }: EscrowProps) {
   };
 
   return (
-    <div className={`mx-auto max-w-4xl rounded-3xl glass-panel p-6 md:p-8 shadow-2xl transition duration-300 relative overflow-hidden ${isFarsi ? 'rtl text-right' : 'ltr text-left'}`}>
-      
+    <div
+      className={`mx-auto max-w-4xl rounded-3xl glass-panel p-6 md:p-8 shadow-2xl transition duration-300 relative overflow-hidden ${isFarsi ? 'rtl text-right' : 'ltr text-left'}`}
+    >
       {/* 3D background visual glow */}
       <div className="absolute top-20 left-10 h-64 w-64 rounded-full bg-purple-500/10 blur-[120px] pointer-events-none" />
 
@@ -74,18 +75,29 @@ export default function Escrow({ isFarsi, onAddEscrowTicket }: EscrowProps) {
       <div className="grid grid-cols-1 gap-4 mb-8 sm:grid-cols-2">
         <div className="rounded-2xl border border-white/5 bg-white/3 p-4 text-center transition hover:-translate-y-1 hover:border-sky-500/30 hover:shadow-lg">
           <span className="mb-2 block text-2xs font-extrabold text-sky-400">{isFarsi ? 'تلگرام' : 'Telegram'}</span>
-          <p className="text-xs font-black text-white"><span className="font-normal text-slate-400">{isFarsi ? 'ربات: ' : 'Bot: '}</span><span className="font-mono">@iranacant_bot</span></p>
-          <p className="mt-1 text-xs font-black text-white"><span className="font-normal text-slate-400">{isFarsi ? 'پشتیبانی: ' : 'Support: '}</span><span className="font-mono">@iranacant</span></p>
+          <p className="text-xs font-black text-white">
+            <span className="font-normal text-slate-400">{isFarsi ? 'ربات: ' : 'Bot: '}</span>
+            <span className="font-mono">@iranacant_bot</span>
+          </p>
+          <p className="mt-1 text-xs font-black text-white">
+            <span className="font-normal text-slate-400">{isFarsi ? 'پشتیبانی: ' : 'Support: '}</span>
+            <span className="font-mono">@iranacant</span>
+          </p>
         </div>
         <div className="rounded-2xl border border-white/5 bg-white/3 p-4 text-center transition hover:-translate-y-1 hover:border-purple-500/30 hover:shadow-lg">
           <span className="mb-2 block text-2xs font-extrabold text-purple-400">{isFarsi ? 'روبیکا' : 'Rubika'}</span>
-          <p className="text-xs font-black text-white"><span className="font-normal text-slate-400">{isFarsi ? 'ربات: ' : 'Bot: '}</span><span className="font-mono">@iranacant_bot</span></p>
-          <p className="mt-1 text-xs font-black text-white"><span className="font-normal text-slate-400">{isFarsi ? 'پشتیبانی: ' : 'Support: '}</span><span className="font-mono">@iranacant</span></p>
+          <p className="text-xs font-black text-white">
+            <span className="font-normal text-slate-400">{isFarsi ? 'ربات: ' : 'Bot: '}</span>
+            <span className="font-mono">@iranacant_bot</span>
+          </p>
+          <p className="mt-1 text-xs font-black text-white">
+            <span className="font-normal text-slate-400">{isFarsi ? 'پشتیبانی: ' : 'Support: '}</span>
+            <span className="font-mono">@iranacant</span>
+          </p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-        
         {/* Form Column */}
         <div className="md:col-span-7 glass-card p-5 md:p-6 rounded-2xl relative overflow-hidden">
           <h3 className="text-sm font-black text-white border-b border-white/5 pb-3 mb-5 flex items-center gap-2">
@@ -94,9 +106,7 @@ export default function Escrow({ isFarsi, onAddEscrowTicket }: EscrowProps) {
           </h3>
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {error && (
-              <p className="p-3 bg-red-500/10 text-red-400 rounded-xl text-3xs font-semibold">{error}</p>
-            )}
+            {error && <p className="p-3 bg-red-500/10 text-red-400 rounded-xl text-3xs font-semibold">{error}</p>}
 
             {/* Platform selection */}
             <div>
@@ -116,7 +126,7 @@ export default function Escrow({ isFarsi, onAddEscrowTicket }: EscrowProps) {
                     }`}
                     style={{ minHeight: '44px' }}
                   >
-                    {p === 'Telegram' ? (isFarsi ? 'تلگرام' : 'Telegram') : (isFarsi ? 'روبیکا' : 'Rubika')}
+                    {p === 'Telegram' ? (isFarsi ? 'تلگرام' : 'Telegram') : isFarsi ? 'روبیکا' : 'Rubika'}
                   </button>
                 ))}
               </div>
@@ -183,7 +193,11 @@ export default function Escrow({ isFarsi, onAddEscrowTicket }: EscrowProps) {
               <textarea
                 rows={3}
                 required
-                placeholder={isFarsi ? 'مثال: معامله اکانت کلش لول ۲۵۰ با انتقال جیمیل...' : 'e.g. Clash of Clans level 250 trade via Google account handover...'}
+                placeholder={
+                  isFarsi
+                    ? 'مثال: معامله اکانت کلش لول ۲۵۰ با انتقال جیمیل...'
+                    : 'e.g. Clash of Clans level 250 trade via Google account handover...'
+                }
                 value={dealDetails}
                 onChange={(e) => setDealDetails(e.target.value)}
                 className="w-full rounded-xl bg-slate-950 border border-white/10 px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500"
@@ -211,23 +225,43 @@ export default function Escrow({ isFarsi, onAddEscrowTicket }: EscrowProps) {
             <ul className="space-y-3.5 text-3xs text-slate-300 text-right leading-relaxed list-none pr-0">
               <li className="flex items-start gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-purple-500 shrink-0 mt-1.5" />
-                <span>{isFarsi ? '۱. درخواست را همین‌جا می‌نویسید و یک شماره پیگیری می‌گیرید.' : '1. You write the request here and get a tracking number.'}</span>
+                <span>
+                  {isFarsi
+                    ? '۱. درخواست را همین‌جا می‌نویسید و یک شماره پیگیری می‌گیرید.'
+                    : '1. You write the request here and get a tracking number.'}
+                </span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-purple-500 shrink-0 mt-1.5" />
-                <span>{isFarsi ? '۲. درخواست را می‌بینیم و در همان تلگرام یا روبیکا به شما پیام می‌دهیم.' : '2. We see it and message you on Telegram or Rubika.'}</span>
+                <span>
+                  {isFarsi
+                    ? '۲. درخواست را می‌بینیم و در همان تلگرام یا روبیکا به شما پیام می‌دهیم.'
+                    : '2. We see it and message you on Telegram or Rubika.'}
+                </span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-purple-500 shrink-0 mt-1.5" />
-                <span>{isFarsi ? '۳. جزئیات اکانت و قیمت را با هر دو طرف چک می‌کنیم.' : '3. We check the account details and the price with both sides.'}</span>
+                <span>
+                  {isFarsi
+                    ? '۳. جزئیات اکانت و قیمت را با هر دو طرف چک می‌کنیم.'
+                    : '3. We check the account details and the price with both sides.'}
+                </span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-purple-500 shrink-0 mt-1.5" />
-                <span>{isFarsi ? '۴. پول و اکانت مستقیم بین خریدار و فروشنده جابه‌جا می‌شود و پیش ما نمی‌ماند.' : '4. The money and the account move between buyer and seller. We don’t hold either.'}</span>
+                <span>
+                  {isFarsi
+                    ? '۴. پول و اکانت مستقیم بین خریدار و فروشنده جابه‌جا می‌شود و پیش ما نمی‌ماند.'
+                    : '4. The money and the account move between buyer and seller. We don’t hold either.'}
+                </span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-purple-500 shrink-0 mt-1.5" />
-                <span>{isFarsi ? '۵. تا وقتی هر دو طرف بگویند تمام شده، در همان چت می‌مانیم.' : '5. We stay in that chat until both sides say it’s done.'}</span>
+                <span>
+                  {isFarsi
+                    ? '۵. تا وقتی هر دو طرف بگویند تمام شده، در همان چت می‌مانیم.'
+                    : '5. We stay in that chat until both sides say it’s done.'}
+                </span>
               </li>
             </ul>
           </div>
@@ -252,7 +286,6 @@ export default function Escrow({ isFarsi, onAddEscrowTicket }: EscrowProps) {
             </motion.div>
           )}
         </div>
-
       </div>
     </div>
   );

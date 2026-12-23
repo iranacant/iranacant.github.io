@@ -70,11 +70,17 @@ export default function PaymentsPanel({ userEmail, isFarsi }: { userEmail: strin
             <CreditCard className="h-4 w-4 text-sky-400" />
             {isFarsi ? 'مدیریت پرداخت‌ها' : 'Payments'}
           </h2>
-          <p className="mt-1 text-[11px] text-slate-500">{isFarsi ? 'پرداخت رمزارز از طریق BluPay' : 'Crypto payments via BluPay'}</p>
+          <p className="mt-1 text-[11px] text-slate-500">
+            {isFarsi ? 'پرداخت رمزارز از طریق BluPay' : 'Crypto payments via BluPay'}
+          </p>
         </div>
         <button
           type="button"
-          onClick={() => { setOpen(true); setCreated(null); setError(''); }}
+          onClick={() => {
+            setOpen(true);
+            setCreated(null);
+            setError('');
+          }}
           className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-3 py-2 text-[11px] font-black text-white"
         >
           <Plus className="h-3.5 w-3.5" />
@@ -89,13 +95,23 @@ export default function PaymentsPanel({ userEmail, isFarsi }: { userEmail: strin
       ) : (
         <div className="space-y-2">
           {payments.map((payment) => (
-            <div key={payment.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/40">
+            <div
+              key={payment.id}
+              className="rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/40"
+            >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-xs font-black text-slate-900 dark:text-white">{payment.description}</p>
-                  <p className="mt-1 text-[11px] text-slate-500">{formatUsd(payment.amount)} {isFarsi ? 'دلار' : 'USD'}</p>
+                  <p className="mt-1 text-[11px] text-slate-500">
+                    {formatUsd(payment.amount)} {isFarsi ? 'دلار' : 'USD'}
+                  </p>
                 </div>
-                <a href={payment.payUrl || PAY_URL} target="_blank" rel="noreferrer" className="shrink-0 text-[11px] font-bold text-sky-400">
+                <a
+                  href={payment.payUrl || PAY_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="shrink-0 text-[11px] font-bold text-sky-400"
+                >
                   {isFarsi ? 'لینک پرداخت' : 'Pay link'}
                 </a>
               </div>
@@ -106,44 +122,77 @@ export default function PaymentsPanel({ userEmail, isFarsi }: { userEmail: strin
 
       {open && (
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/70 p-4">
-          <form onSubmit={createPayment} className="w-full max-w-sm rounded-2xl border border-slate-700 bg-[#17212B] p-4 text-slate-100">
+          <form
+            onSubmit={createPayment}
+            className="w-full max-w-sm rounded-2xl border border-slate-700 bg-[#17212B] p-4 text-slate-100"
+          >
             <div className="mb-3 flex items-center justify-between">
               <h3 className="text-sm font-black">{isFarsi ? 'ایجاد پرداخت جدید' : 'New payment'}</h3>
-              <button type="button" onClick={() => setOpen(false)} aria-label="Close"><X className="h-4 w-4" /></button>
+              <button type="button" onClick={() => setOpen(false)} aria-label="Close">
+                <X className="h-4 w-4" />
+              </button>
             </div>
             {error && <p className="mb-2 rounded-lg bg-red-500/10 px-2 py-1.5 text-[11px] text-red-300">{error}</p>}
             {!created ? (
               <div className="space-y-2.5">
                 <label className="block text-[11px] text-slate-400">
                   {isFarsi ? 'مبلغ (دلار)' : 'Amount (USD)'}
-                  <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" className="mt-1 w-full rounded-lg border border-slate-700 bg-[#10161C] px-3 py-2 text-xs outline-none" placeholder="25" />
+                  <input
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                    inputMode="decimal"
+                    className="mt-1 w-full rounded-lg border border-slate-700 bg-[#10161C] px-3 py-2 text-xs outline-none"
+                    placeholder="25"
+                  />
                 </label>
                 <label className="block text-[11px] text-slate-400">
                   {isFarsi ? 'توضیحات' : 'Description'}
-                  <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} className="mt-1 w-full resize-none rounded-lg border border-slate-700 bg-[#10161C] px-3 py-2 text-xs outline-none" placeholder={isFarsi ? 'مثلاً بیعانه اکانت کلش' : 'Payment note'} />
+                  <textarea
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    rows={3}
+                    className="mt-1 w-full resize-none rounded-lg border border-slate-700 bg-[#10161C] px-3 py-2 text-xs outline-none"
+                    placeholder={isFarsi ? 'مثلاً بیعانه اکانت کلش' : 'Payment note'}
+                  />
                 </label>
-                <button type="submit" className="w-full rounded-lg bg-sky-600 py-2 text-xs font-black">{isFarsi ? 'ساخت لینک پرداخت' : 'Create payment link'}</button>
+                <button type="submit" className="w-full rounded-lg bg-sky-600 py-2 text-xs font-black">
+                  {isFarsi ? 'ساخت لینک پرداخت' : 'Create payment link'}
+                </button>
               </div>
             ) : (
               <div className="space-y-3">
                 <p className="text-xs leading-6 text-slate-300">
-                  {isFarsi ? 'پرداخت ثبت شد. مبلغ و توضیح را در صفحه بلوپی وارد کنید و از این لینک ادامه دهید.' : 'Payment saved. Continue on BluPay with this link.'}
+                  {isFarsi
+                    ? 'پرداخت ثبت شد. مبلغ و توضیح را در صفحه بلوپی وارد کنید و از این لینک ادامه دهید.'
+                    : 'Payment saved. Continue on BluPay with this link.'}
                 </p>
-                <p className="text-xs font-black">{formatUsd(created.amount)} {isFarsi ? 'دلار' : 'USD'}</p>
+                <p className="text-xs font-black">
+                  {formatUsd(created.amount)} {isFarsi ? 'دلار' : 'USD'}
+                </p>
                 <p className="text-[11px] text-slate-400">{created.description}</p>
-                <a href={created.payUrl} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 rounded-lg bg-sky-600 py-2 text-xs font-black text-white">
+                <a
+                  href={created.payUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center justify-center gap-2 rounded-lg bg-sky-600 py-2 text-xs font-black text-white"
+                >
                   <ExternalLink className="h-3.5 w-3.5" />
                   {isFarsi ? 'رفتن به پرداخت رمزارز' : 'Open crypto payment'}
                 </a>
                 <button
                   type="button"
-                  onClick={() => { navigator.clipboard?.writeText(created.payUrl); setCopied(true); }}
+                  onClick={() => {
+                    navigator.clipboard?.writeText(created.payUrl);
+                    setCopied(true);
+                  }}
                   className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-600 py-2 text-[11px]"
                 >
                   <Copy className="h-3.5 w-3.5" />
-                  {copied ? (isFarsi ? 'کپی شد' : 'Copied') : (isFarsi ? 'کپی لینک' : 'Copy link')}
+                  {copied ? (isFarsi ? 'کپی شد' : 'Copied') : isFarsi ? 'کپی لینک' : 'Copy link'}
                 </button>
-                <p className="break-all text-[10px] text-sky-300" dir="ltr">{created.payUrl}</p>
+                <p className="break-all text-[10px] text-sky-300" dir="ltr">
+                  {created.payUrl}
+                </p>
               </div>
             )}
           </form>

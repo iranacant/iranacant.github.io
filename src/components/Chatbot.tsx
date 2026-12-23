@@ -64,8 +64,8 @@ export default function Chatbot({ isFarsi, onAddAppointmentTicket }: ChatbotProp
         id: '1',
         sender: 'bot',
         text: isFarsi
-          ? 'سلام! به دستیار هوشمند نوبت‌دهی معاملات ایران اکانت خوش آمدید. 🤝 من به شما کمک می‌کنم تا وقت معامله خود را با ادمین ثبت کنید. برای شروع، نام یا نوع بازی اکانت مورد معامله را بنویسید یا از گزینه‌های زیر انتخاب کنید:'
-          : 'Hello! Welcome to Iran Account Trade Scheduling Bot. 🤝 I will assist you in booking an official trade slot with our admins. To start, write your game name or select an option below:',
+          ? 'سلام! به دستیار هوشمند نوبت‌دهی معاملات ایران اکانت خوش آمدید. من به شما کمک می‌کنم تا وقت معامله خود را با ادمین ثبت کنید. برای شروع، نام یا نوع بازی اکانت مورد معامله را بنویسید یا از گزینه‌های زیر انتخاب کنید:'
+          : 'Hello! Welcome to Iran Account Trade Scheduling Bot. I will assist you in booking an official trade slot with our admins. To start, write your game name or select an option below:',
         createdAt: getFormattedTime(),
         options: isFarsi
           ? ['کالاف دیوتی موبایل', 'کلش آف کلنز', 'ای فوتبال (eFootball)', 'سایر بازی‌ها']
@@ -139,7 +139,9 @@ export default function Chatbot({ isFarsi, onAddAppointmentTicket }: ChatbotProp
         nextBotText = isFarsi
           ? `شماره تماس شما ثبت شد: "${userResponse}".\nچه روز یا ساعتی را برای انجام معامله پیشنهاد می‌دهید؟ (مثال: امروز ساعت ۱۸ الی ۲۰ یا فردا صبح):`
           : `Phone number saved: "${userResponse}".\nWhat date or time slot do you propose for this trade? (e.g., today at 6 PM or tomorrow morning):`;
-        nextOptions = isFarsi ? ['همین امروز (فوری)', 'فردا صبح', 'فردا بعد از ظهر', 'هماهنگی با ادمین'] : ['Today (Urgent)', 'Tomorrow morning', 'Tomorrow afternoon', 'Coordinate with admin'];
+        nextOptions = isFarsi
+          ? ['همین امروز (فوری)', 'فردا صبح', 'فردا بعد از ظهر', 'هماهنگی با ادمین']
+          : ['Today (Urgent)', 'Tomorrow morning', 'Tomorrow afternoon', 'Coordinate with admin'];
       } else if (step === 4) {
         // Saving pref time
         setBookingData((prev) => ({ ...prev, preferredTime: userResponse }));
@@ -161,8 +163,8 @@ export default function Chatbot({ isFarsi, onAddAppointmentTicket }: ChatbotProp
         newStep = 6;
         setStep(6);
         nextBotText = isFarsi
-          ? `🎉 نوبت ثبت شد.\n\nدر تلگرام و روبیکا از ربات @iranacant_bot و پشتیبانی @iranacant به شما پیام می‌دهیم. ممنون.`
-          : `🎉 The time is booked.\n\nOn Telegram and Rubika we’ll message you from the bot @iranacant_bot and support @iranacant. Thank you.`;
+          ? ` نوبت ثبت شد.\n\nدر تلگرام و روبیکا از ربات @iranacant_bot و پشتیبانی @iranacant به شما پیام می‌دهیم. ممنون.`
+          : ` The time is booked.\n\nOn Telegram and Rubika we’ll message you from the bot @iranacant_bot and support @iranacant. Thank you.`;
       }
 
       // Add bot reply
@@ -180,8 +182,9 @@ export default function Chatbot({ isFarsi, onAddAppointmentTicket }: ChatbotProp
   };
 
   return (
-    <div className={`mx-auto max-w-4xl rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/80 shadow-xl overflow-hidden ${isFarsi ? 'rtl text-right' : 'ltr text-left'}`}>
-      
+    <div
+      className={`mx-auto max-w-4xl rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/80 shadow-xl overflow-hidden ${isFarsi ? 'rtl text-right' : 'ltr text-left'}`}
+    >
       {/* Bot Top Header Banner */}
       <div className="bg-gradient-to-r from-indigo-700 to-indigo-900 dark:from-slate-950 dark:to-slate-900 px-6 py-5 text-white flex justify-between items-center border-b border-indigo-900 dark:border-slate-850">
         <div className="flex items-center gap-3">
@@ -190,8 +193,12 @@ export default function Chatbot({ isFarsi, onAddAppointmentTicket }: ChatbotProp
             <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 border border-indigo-800" />
           </div>
           <div>
-            <h3 className="text-xs font-black tracking-tight">{isFarsi ? 'چت‌بات هوشمند نوبت‌دهی معاملات' : 'Trade Scheduling AI Assistant'}</h3>
-            <p className="text-[10px] text-indigo-200/80 mt-0.5">{isFarsi ? 'پاسخ‌دهی خودکار و اتصال سریع به ادمین' : 'Automated slot booking connected to admin'}</p>
+            <h3 className="text-xs font-black tracking-tight">
+              {isFarsi ? 'چت‌بات هوشمند نوبت‌دهی معاملات' : 'Trade Scheduling AI Assistant'}
+            </h3>
+            <p className="text-[10px] text-indigo-200/80 mt-0.5">
+              {isFarsi ? 'پاسخ‌دهی خودکار و اتصال سریع به ادمین' : 'Automated slot booking connected to admin'}
+            </p>
           </div>
         </div>
 
@@ -206,10 +213,8 @@ export default function Chatbot({ isFarsi, onAddAppointmentTicket }: ChatbotProp
 
       {/* Main double column grid */}
       <div className="grid grid-cols-1 md:grid-cols-12">
-        
         {/* Left/Middle Column - Chat Room (Col 7) */}
         <div className="md:col-span-8 flex flex-col h-[480px] bg-slate-50 dark:bg-slate-950/40 relative">
-          
           {/* Scrollable bubble messages */}
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
             <AnimatePresence>
@@ -223,23 +228,29 @@ export default function Chatbot({ isFarsi, onAddAppointmentTicket }: ChatbotProp
                   }`}
                 >
                   {/* Avatar */}
-                  <div className={`h-8 w-8 rounded-xl shrink-0 flex items-center justify-center border text-xs font-bold ${
-                    m.sender === 'bot'
-                      ? 'bg-indigo-100 border-indigo-200 text-indigo-700 dark:bg-indigo-950/30 dark:border-indigo-900 dark:text-indigo-400'
-                      : 'bg-slate-200 border-slate-300 text-slate-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300'
-                  }`}>
+                  <div
+                    className={`h-8 w-8 rounded-xl shrink-0 flex items-center justify-center border text-xs font-bold ${
+                      m.sender === 'bot'
+                        ? 'bg-indigo-100 border-indigo-200 text-indigo-700 dark:bg-indigo-950/30 dark:border-indigo-900 dark:text-indigo-400'
+                        : 'bg-slate-200 border-slate-300 text-slate-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300'
+                    }`}
+                  >
                     {m.sender === 'bot' ? <Bot className="h-4 w-4" /> : <User className="h-4 w-4" />}
                   </div>
 
                   {/* Bubble body */}
                   <div className="space-y-2">
-                    <div className={`rounded-2xl p-3.5 text-xs font-medium leading-relaxed shadow-xs ${
-                      m.sender === 'user'
-                        ? 'bg-indigo-600 text-white'
-                        : 'bg-white dark:bg-slate-900 border border-slate-200/50 dark:border-slate-800 text-slate-800 dark:text-slate-100'
-                    }`}>
+                    <div
+                      className={`rounded-2xl p-3.5 text-xs font-medium leading-relaxed shadow-xs ${
+                        m.sender === 'user'
+                          ? 'bg-indigo-600 text-white'
+                          : 'bg-white dark:bg-slate-900 border border-slate-200/50 dark:border-slate-800 text-slate-800 dark:text-slate-100'
+                      }`}
+                    >
                       <p className="whitespace-pre-line">{m.text}</p>
-                      <span className="text-[9px] opacity-70 block text-left mt-1.5 font-mono leading-none">{m.createdAt}</span>
+                      <span className="text-[9px] opacity-70 block text-left mt-1.5 font-mono leading-none">
+                        {m.createdAt}
+                      </span>
                     </div>
 
                     {/* Quick options */}
@@ -275,8 +286,12 @@ export default function Chatbot({ isFarsi, onAddAppointmentTicket }: ChatbotProp
               }}
               placeholder={
                 step >= 6
-                  ? (isFarsi ? 'نوبت شما با موفقیت ثبت شد.' : 'Appointment successfully booked.')
-                  : (isFarsi ? 'پاسخ خود را اینجا بنویسید...' : 'Type your answer here...')
+                  ? isFarsi
+                    ? 'نوبت شما با موفقیت ثبت شد.'
+                    : 'Appointment successfully booked.'
+                  : isFarsi
+                    ? 'پاسخ خود را اینجا بنویسید...'
+                    : 'Type your answer here...'
               }
               className="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-850 rounded-xl px-4 py-2.5 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:opacity-65"
             />
@@ -294,15 +309,17 @@ export default function Chatbot({ isFarsi, onAddAppointmentTicket }: ChatbotProp
         <div className="md:col-span-4 p-5 bg-white dark:bg-slate-900 border-t md:border-t-0 md:border-r border-slate-150 dark:border-slate-800 flex flex-col justify-between">
           <div>
             <h4 className="text-3xs font-extrabold text-slate-400 uppercase tracking-widest mb-4">
-              {isFarsi ? '📋 جزئیات نوبت درخواستی' : '📋 Pending Slot Parameters'}
+              {isFarsi ? ' جزئیات نوبت درخواستی' : ' Pending Slot Parameters'}
             </h4>
 
             <div className="space-y-4 bg-slate-50 dark:bg-slate-950 p-4 rounded-2xl border border-slate-200/50 dark:border-slate-850/60 text-3xs text-slate-600 dark:text-slate-400">
               <div>
                 <span className="block text-4xs text-slate-400">{isFarsi ? 'بازی اکانت:' : 'Game Account:'}</span>
-                <span className="font-bold text-slate-800 dark:text-slate-200">{bookingData.game || (isFarsi ? 'هنوز انتخاب نشده' : 'Not set')}</span>
+                <span className="font-bold text-slate-800 dark:text-slate-200">
+                  {bookingData.game || (isFarsi ? 'هنوز انتخاب نشده' : 'Not set')}
+                </span>
               </div>
-              
+
               <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/30">
                 <div>
                   <span className="block text-4xs text-slate-400">{isFarsi ? 'پلتفرم:' : 'Platform:'}</span>
@@ -315,18 +332,32 @@ export default function Chatbot({ isFarsi, onAddAppointmentTicket }: ChatbotProp
               </div>
 
               <div className="pt-2 border-t border-slate-200/30">
-                <span className="block text-4xs text-slate-400">{isFarsi ? 'آیدی اکانت پلتفرم شما:' : 'Your Platform handle ID:'}</span>
-                <span className="font-bold text-slate-800 dark:text-slate-200 font-mono">{bookingData.platformId ? `@${bookingData.platformId.replace('@', '')}` : (isFarsi ? 'در انتظار ورود...' : 'Awaiting entry...')}</span>
+                <span className="block text-4xs text-slate-400">
+                  {isFarsi ? 'آیدی اکانت پلتفرم شما:' : 'Your Platform handle ID:'}
+                </span>
+                <span className="font-bold text-slate-800 dark:text-slate-200 font-mono">
+                  {bookingData.platformId
+                    ? `@${bookingData.platformId.replace('@', '')}`
+                    : isFarsi
+                      ? 'در انتظار ورود...'
+                      : 'Awaiting entry...'}
+                </span>
               </div>
 
               <div className="pt-2 border-t border-slate-200/30">
                 <span className="block text-4xs text-slate-400">{isFarsi ? 'شماره تماس:' : 'Contact Phone:'}</span>
-                <span className="font-bold text-slate-800 dark:text-slate-200 font-mono">{bookingData.phoneNumber || (isFarsi ? 'در انتظار ورود...' : 'Awaiting entry...')}</span>
+                <span className="font-bold text-slate-800 dark:text-slate-200 font-mono">
+                  {bookingData.phoneNumber || (isFarsi ? 'در انتظار ورود...' : 'Awaiting entry...')}
+                </span>
               </div>
 
               <div className="pt-2 border-t border-slate-200/30">
-                <span className="block text-4xs text-slate-400">{isFarsi ? 'زمان پیشنهادی معامله:' : 'Proposed Slot Time:'}</span>
-                <span className="font-bold text-slate-800 dark:text-slate-200">{bookingData.preferredTime || (isFarsi ? 'در انتظار ورود...' : 'Awaiting entry...')}</span>
+                <span className="block text-4xs text-slate-400">
+                  {isFarsi ? 'زمان پیشنهادی معامله:' : 'Proposed Slot Time:'}
+                </span>
+                <span className="font-bold text-slate-800 dark:text-slate-200">
+                  {bookingData.preferredTime || (isFarsi ? 'در انتظار ورود...' : 'Awaiting entry...')}
+                </span>
               </div>
             </div>
           </div>
@@ -349,7 +380,6 @@ export default function Chatbot({ isFarsi, onAddAppointmentTicket }: ChatbotProp
             )}
           </div>
         </div>
-
       </div>
     </div>
   );

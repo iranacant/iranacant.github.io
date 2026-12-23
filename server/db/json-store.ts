@@ -18,13 +18,13 @@ export const EMPTY_DB = {
   deals: [] as any[],
   chatMessages: [] as any[],
   games: [
-    { id: 'g-coc', name: 'Clash of Clans', nameFa: 'کلش آو کلنز', logo: '🏰', category: 'Strategy', platforms: ['Android', 'iOS'], features: ['Town Hall', 'Heroes Level', 'Walls Level'] },
-    { id: 'g-cod', name: 'Call of Duty: Mobile', nameFa: 'کالاف دیوتی موبایل', logo: '🔫', category: 'Shooter', platforms: ['Android', 'iOS'], features: ['Level', 'Mythic Skins', 'Legendary Skins'] },
-    { id: 'g-efootball', name: 'eFootball', nameFa: 'ای فوتبال', logo: '⚽', category: 'Sports', platforms: ['Android', 'iOS', 'PC', 'Console'], features: ['Team Strength', 'Epic Players', 'Legend Players'] },
+    { id: 'g-coc', name: 'Clash of Clans', nameFa: 'کلش آو کلنز', logo: '', category: 'Strategy', platforms: ['Android', 'iOS'], features: ['Town Hall', 'Heroes Level', 'Walls Level'] },
+    { id: 'g-cod', name: 'Call of Duty: Mobile', nameFa: 'کالاف دیوتی موبایل', logo: '', category: 'Shooter', platforms: ['Android', 'iOS'], features: ['Level', 'Mythic Skins', 'Legendary Skins'] },
+    { id: 'g-efootball', name: 'eFootball', nameFa: 'ای فوتبال', logo: '', category: 'Sports', platforms: ['Android', 'iOS', 'PC', 'Console'], features: ['Team Strength', 'Epic Players', 'Legend Players'] },
   ] as any[],
   siteSettings: {
     siteName: 'ایران اکانت',
-    logo: '🎮',
+    logo: '',
     homeText: 'پلتفرم تخصصی واسطه‌گری امن و خرید و فروش اکانت‌های کلش آو کلنز، کالاف دیوتی موبایل و ای‌فوتبال',
     terms: 'کلیه کاربران موظف به تایید هویت دو مرحله‌ای جهت انجام معاملات می‌باشند.',
     aboutUs: 'ایران اکانت قدیمی‌ترین مرجع واسطه‌گری امن اکانت‌های بازی در کشور با مجوز رسمی.',

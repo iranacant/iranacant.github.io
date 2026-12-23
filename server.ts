@@ -291,16 +291,16 @@ function normalizeDatabase(db: any) {
   }
   if (!db.games) {
     db.games = [
-      { id: 'g-coc', name: 'Clash of Clans', nameFa: 'کلش آو کلنز', logo: '🏰', category: 'Strategy', platforms: ['Android', 'iOS'], features: ['Town Hall', 'Heroes Level', 'Walls Level'] },
-      { id: 'g-cod', name: 'Call of Duty: Mobile', nameFa: 'کالاف دیوتی موبایل', logo: '🔫', category: 'Shooter', platforms: ['Android', 'iOS'], features: ['Level', 'Mythic Skins', 'Legendary Skins'] },
-      { id: 'g-efootball', name: 'eFootball', nameFa: 'ای فوتبال', logo: '⚽', category: 'Sports', platforms: ['Android', 'iOS', 'PC', 'Console'], features: ['Team Strength', 'Epic Players', 'Legend Players'] }
+      { id: 'g-coc', name: 'Clash of Clans', nameFa: 'کلش آو کلنز', logo: '', category: 'Strategy', platforms: ['Android', 'iOS'], features: ['Town Hall', 'Heroes Level', 'Walls Level'] },
+      { id: 'g-cod', name: 'Call of Duty: Mobile', nameFa: 'کالاف دیوتی موبایل', logo: '', category: 'Shooter', platforms: ['Android', 'iOS'], features: ['Level', 'Mythic Skins', 'Legendary Skins'] },
+      { id: 'g-efootball', name: 'eFootball', nameFa: 'ای فوتبال', logo: '', category: 'Sports', platforms: ['Android', 'iOS', 'PC', 'Console'], features: ['Team Strength', 'Epic Players', 'Legend Players'] }
     ];
     dirty = true;
   }
   if (!db.siteSettings) {
     db.siteSettings = {
       siteName: "ایران اکانت",
-      logo: "🎮",
+      logo: "",
       homeText: "پلتفرم تخصصی واسطه‌گری امن و خرید و فروش اکانت‌های کلش آو کلنز، کالاف دیوتی موبایل و ای‌فوتبال",
       terms: "کلیه کاربران موظف به تایید هویت دو مرحله‌ای جهت انجام معاملات می‌باشند.",
       aboutUs: "ایران اکانت قدیمی‌ترین مرجع واسطه‌گری امن اکانت‌های بازی در کشور با مجوز رسمی.",
@@ -927,7 +927,7 @@ app.post('/api/admin/games/create', (req, res) => {
     id: `g-${Date.now()}`,
     name,
     nameFa,
-    logo: logo || '🎮',
+    logo: logo || '',
     category: category || 'Action',
     platforms: platforms || ['Android', 'iOS'],
     features: features || []
@@ -1291,7 +1291,7 @@ app.post('/api/admin/users/:email/action', (req, res) => {
     db.users[userIdx].kycStatus = 'Verified';
     db.users[userIdx].notifications.unshift({
       id: `nt-${Date.now()}`,
-      text: '🎉 تبریک! هویت شما توسط ادمین تایید صلاحیت شد.',
+      text: ' تبریک! هویت شما توسط ادمین تایید صلاحیت شد.',
       type: 'success',
       read: false,
       date: dateStr
@@ -1300,7 +1300,7 @@ app.post('/api/admin/users/:email/action', (req, res) => {
     db.users[userIdx].kycStatus = 'Rejected';
     db.users[userIdx].notifications.unshift({
       id: `nt-${Date.now()}`,
-      text: '⚠️ مدارک احراز هویت شما رد شد. لطفا مدارک معتبر ارسال نمایید.',
+      text: ' مدارک احراز هویت شما رد شد. لطفا مدارک معتبر ارسال نمایید.',
       type: 'warn',
       read: false,
       date: dateStr
@@ -1448,7 +1448,7 @@ app.post('/api/admin/broadcast', (req, res) => {
 
   const broadcastNotification = {
     id: `nt-${Date.now()}`,
-    text: `📢 اعلان سراسری: ${text}`,
+    text: ` اعلان سراسری: ${text}`,
     type: type || 'info',
     read: false,
     date: new Date().toISOString().slice(0, 16).replace('T', ' ')
@@ -2396,6 +2396,127 @@ app.get('/api/admin/monitoring', (req, res) => {
 });
 
 
+// ==================== AI ASSISTANT (OpenAI-compatible API) ====================
+const AI_API_BASE = (process.env.AI_API_BASE || 'https://api.gapgpt.app/v1').replace(/\/+$/, '');
+const AI_API_KEY = (process.env.AI_API_KEY || '').trim();
+const AI_MODEL = process.env.AI_MODEL || 'gpt-4o-mini';
+const AI_CONTEXT_MESSAGES = 16;
+const AI_MESSAGE_MAX_CHARS = 4000;
+const aiHits = new Map<string, { count: number; resetAt: number }>();
+
+function aiRateLimited(key: string): boolean {
+  const now = Date.now();
+  const entry = aiHits.get(key);
+  if (!entry || entry.resetAt <= now) {
+    aiHits.set(key, { count: 1, resetAt: now + 60_000 });
+    if (aiHits.size > 2000) {
+      for (const [k, v] of aiHits) if (v.resetAt <= now) aiHits.delete(k);
+    }
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > 20;
+}
+
+function buildAiSystemPrompt(db: any, usdToTomanRate: number): string {
+  const f = db.formulas || {};
+  const rate = Math.round(usdToTomanRate).toLocaleString('en-US');
+  const games = (db.games || []).map((g: any) => g && g.name).filter(Boolean).join(', ');
+  return [
+    'You are the AI assistant of the Iranian gaming-account marketplace "Iran Account" (ایران اکانت / ایران کالیبر), website iranaccount.ir.',
+    'What the site does:',
+    '- It prices gaming accounts. Some games use a formula; complex accounts are priced by a person after looking at screenshots.',
+    '- It stands as a middleman (escrow coordinator) between buyer and seller. The site does NOT hold the money or the account: the two sides trade directly and we coordinate on Telegram or Rubika.',
+    '- Support contacts: Telegram @iranacant, Telegram bot @iranacant_bot, Rubika @iranacant, Rubika bot @iranacant_bot, email support@iranaccount.ir.',
+    games
+      ? `- Games stored in the site database: ${games}. Main games: Call of Duty: Mobile, Clash of Clans, eFootball.`
+      : '- Main games: Call of Duty: Mobile, Clash of Clans, eFootball.',
+    `Current dollar rate used on the site: about ${rate} Toman per USD.`,
+    `Formula numbers on the site (the exact calculation runs on the "Account price" page and may change): COD level multiplier ${f.codLevelMultiplier}, mythic skin multiplier ${f.codMythicMultiplier}, legendary skin multiplier ${f.codLegendaryMultiplier}, epic skin multiplier ${f.codEpicMultiplier}, battle-pass multiplier ${f.codBpMultiplier}, Damascus bonus ${f.codDamascusBonus} USD; Clash of Clans base price for Town Hall 14/15/16: ${f.cocThBasePrice_14}/${f.cocThBasePrice_15}/${f.cocThBasePrice_16} USD, hero multiplier ${f.cocHeroMultiplier}, wall multiplier ${f.cocWallMultiplier}. eFootball and unusual accounts are checked by a person.`,
+    'Rules:',
+    '- Be short, clear and practical. Use short paragraphs and simple bullet lists. No emojis.',
+    '- You may give a rough estimate range, but say clearly that the final price is set by the site formula or by a human reviewer.',
+    '- Never invent site policies, guarantees or exact prices. If you do not know, say so and point to the Account price page, the middleman page or support.',
+    '- Ask for the game, level, skins or Town Hall level when they help.',
+    '- Never ask the user to send an account password or login data in chat, and warn them not to share it.',
+    '- Reply in the same language the user writes in (Persian or English).',
+  ].join('\n');
+}
+
+app.get('/api/ai/status', (_req, res) => {
+  res.json({ enabled: Boolean(AI_API_KEY), model: AI_MODEL });
+});
+
+app.post('/api/ai/chat', async (req, res) => {
+  if (!AI_API_KEY) {
+    return res.status(503).json({ error: 'AI_NOT_CONFIGURED' });
+  }
+  try {
+    const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'local');
+    if (aiRateLimited(ip)) {
+      return res.status(429).json({ error: 'AI_RATE_LIMIT' });
+    }
+
+    const body = req.body || {};
+    const rawMessages = Array.isArray(body.messages) ? body.messages : [];
+    const messages = rawMessages
+      .filter(
+        (m: any) =>
+          m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim(),
+      )
+      .slice(-AI_CONTEXT_MESSAGES)
+      .map((m: any) => ({ role: m.role, content: m.content.trim().slice(0, AI_MESSAGE_MAX_CHARS) }));
+
+    if (!messages.length || messages[messages.length - 1].role !== 'user') {
+      return res.status(400).json({ error: 'AI_EMPTY_MESSAGE' });
+    }
+
+    const db = loadDatabase();
+    const clientRate = Number(body.usdToTomanRate);
+    const usdToTomanRate =
+      Number.isFinite(clientRate) && clientRate >= 50000 && clientRate <= 200000 ? clientRate : 68500;
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 45_000);
+    let upstream: Response;
+    try {
+      upstream = await fetch(`${AI_API_BASE}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${AI_API_KEY}`,
+        },
+        body: JSON.stringify({
+          model: AI_MODEL,
+          messages: [{ role: 'system', content: buildAiSystemPrompt(db, usdToTomanRate) }, ...messages],
+          temperature: 0.5,
+          max_tokens: 700,
+        }),
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+
+    const data: any = await upstream.json().catch(() => null);
+    if (!upstream.ok || !data) {
+      console.error('AI upstream error:', upstream.status, data && data.error ? data.error.message : '');
+      return res.status(502).json({ error: 'AI_UPSTREAM' });
+    }
+    const reply = String(data.choices?.[0]?.message?.content || '').trim();
+    if (!reply) {
+      return res.status(502).json({ error: 'AI_EMPTY_REPLY' });
+    }
+    res.json({ reply, model: data.model || AI_MODEL });
+  } catch (err: any) {
+    if (err && err.name === 'AbortError') {
+      return res.status(504).json({ error: 'AI_TIMEOUT' });
+    }
+    console.error('AI chat error:', err && err.message ? err.message : err);
+    res.status(502).json({ error: 'AI_UPSTREAM' });
+  }
+});
+
 registerRealtime(app, { loadDatabase, saveDatabase, normalizeDatabase });
 
 // ==================== VITE MIDDLEWARE ====================
@@ -2415,7 +2536,8 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  const HOST = process.env.HOST || '127.0.0.1';
+  app.listen(PORT, HOST, () => {
     console.log(`Server running on port ${PORT}`);
   });
 }

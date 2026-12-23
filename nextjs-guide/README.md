@@ -2,7 +2,7 @@
 
 This directory contains the production-ready Next.js 15, Prisma (PostgreSQL), and TypeScript architectural templates requested for the "Iran Account" valuation system.
 
-## 📁 Secure Folder Structure
+##  Secure Folder Structure
 
 ```
 iran-account-nextjs/
@@ -42,14 +42,14 @@ iran-account-nextjs/
 └── package.json
 ```
 
-## 🔒 Security Principles Met
+##  Security Principles Met
 
 1. **Authentication:** Uses secure HTTP-only cookies storing cryptographically signed JWT sessions. Admin authorization logic lives entirely on the server-side, preventing client bypasses.
 2. **CSP (Content Security Policy) Headers:** Middleware automatically injects strong security headers (`nosniff`, `DENY` clickjacking protection, strict origin filters, and secure scripts whitelist).
 3. **Input Sanitization:** Text inputs undergo severe character escaping to suppress XSS vector execution.
 4. **No Sales Pollution:** Entire platform acts as an organic, professional game evaluation service.
 
-## 🚀 How to Run Production NextJS
+##  How to Run Production NextJS
 
 1. Install Prisma and other dependencies:
    ```bash

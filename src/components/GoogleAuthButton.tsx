@@ -112,7 +112,11 @@ export default function GoogleAuthButton({ isFarsi, onSuccess, onError }: Google
             placeholder={isFarsi ? 'رمز عبور حساب فعلی' : 'Current account password'}
             className="w-full rounded-xl border border-white/10 bg-slate-950 px-3 py-3 text-xs"
           />
-          <button type="button" onClick={linkAccount} className="w-full rounded-xl bg-white py-2.5 text-xs font-black text-slate-950">
+          <button
+            type="button"
+            onClick={linkAccount}
+            className="w-full rounded-xl bg-white py-2.5 text-xs font-black text-slate-950"
+          >
             {isFarsi ? 'اتصال گوگل به همین حساب' : 'Link Google to this account'}
           </button>
         </div>

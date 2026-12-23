@@ -1,9 +1,27 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  CheckCircle2, Clock, User, Shield, FileText, Send, Paperclip,
-  AlertTriangle, ArrowRight, Lock, Plus, Phone, ExternalLink,
-  MessageSquare, Download, CornerUpLeft, Mic, Volume2, FileArchive, Trash, RefreshCw
+  CheckCircle2,
+  Clock,
+  User,
+  Shield,
+  FileText,
+  Send,
+  Paperclip,
+  AlertTriangle,
+  ArrowRight,
+  Lock,
+  Plus,
+  Phone,
+  ExternalLink,
+  MessageSquare,
+  Download,
+  CornerUpLeft,
+  Mic,
+  Volume2,
+  FileArchive,
+  Trash,
+  RefreshCw,
 } from 'lucide-react';
 import { isAdminRole } from '../lib/auth';
 
@@ -99,7 +117,7 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
       const payload: any = {
         sender: userEmail,
         text: messageText,
-        replyToId: replyToMsg ? replyToMsg.id : undefined
+        replyToId: replyToMsg ? replyToMsg.id : undefined,
       };
 
       if (fileInfo) {
@@ -111,7 +129,7 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
       const res = await fetch(`/api/cases/${caseId}/message`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
       });
 
       if (res.ok) {
@@ -140,8 +158,8 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             fileName: file.name,
-            base64Data
-          })
+            base64Data,
+          }),
         });
 
         if (res.ok) {
@@ -155,7 +173,7 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
           await handleSendMessage({
             url: uploadResult.url,
             name: file.name,
-            type: fType
+            type: fType,
           });
         }
       } catch (err) {
@@ -191,8 +209,8 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           adminEmail: userEmail,
-          text: newNoteText
-        })
+          text: newNoteText,
+        }),
       });
 
       if (res.ok) {
@@ -206,7 +224,12 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
   };
 
   // Handle status/attributes update by Admin
-  const handleUpdateCaseStatus = async (fields: { status?: string; priority?: string; paymentStatus?: string; authStatus?: string }) => {
+  const handleUpdateCaseStatus = async (fields: {
+    status?: string;
+    priority?: string;
+    paymentStatus?: string;
+    authStatus?: string;
+  }) => {
     setUpdatingStatus(true);
     try {
       const res = await fetch(`/api/cases/${caseId}/status`, {
@@ -214,8 +237,8 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...fields,
-          userEmail
-        })
+          userEmail,
+        }),
       });
 
       if (res.ok) {
@@ -237,8 +260,8 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           manager: managerEmail,
-          userEmail
-        })
+          userEmail,
+        }),
       });
 
       if (res.ok) {
@@ -269,8 +292,8 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
           {isFarsi ? 'دسترسی غیرمجاز یا پرونده یافت نشد.' : 'Unauthorized access or case not found.'}
         </p>
         <p className="text-xs text-slate-500 max-w-md leading-relaxed">
-          {isFarsi 
-            ? 'شما اجازه دسترسی به این پرونده را ندارید یا لینک پرونده صحیح نمی‌باشد.' 
+          {isFarsi
+            ? 'شما اجازه دسترسی به این پرونده را ندارید یا لینک پرونده صحیح نمی‌باشد.'
             : 'You are not authorized to view this escrow case. Please check the Case ID.'}
         </p>
         <button
@@ -294,7 +317,7 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
       {/* Header Banner */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-slate-900 border border-slate-800 rounded-3xl p-6 relative overflow-hidden shadow-[0_0_50px_rgba(168,85,247,0.05)]">
         <div className="absolute top-[-20%] left-[-10%] w-[30%] h-[150%] rounded-full bg-purple-600/5 blur-[50px] pointer-events-none" />
-        
+
         <div>
           <button
             onClick={onBack}
@@ -303,20 +326,23 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
             <ArrowRight className="h-3.5 w-3.5" />
             <span>{isFarsi ? 'بازگشت به تاریخچه تیکت‌ها و معاملات' : 'Back to Dashboard'}</span>
           </button>
-          
+
           <div className="flex items-center gap-3">
             <span className="p-2 rounded-xl bg-purple-500/15 border border-purple-500/30 text-purple-400">
               <Lock className="h-5 w-5" />
             </span>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-base sm:text-lg font-black text-white">{isFarsi ? 'پرونده امن واسطه‌گری آنلاین' : 'Secure Online Escrow Case'}</h1>
+                <h1 className="text-base sm:text-lg font-black text-white">
+                  {isFarsi ? 'پرونده امن واسطه‌گری آنلاین' : 'Secure Online Escrow Case'}
+                </h1>
                 <span className="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full font-mono font-bold">
                   {isFarsi ? 'چنل رمزگذاری شده' : 'Secured'}
                 </span>
               </div>
               <p className="text-xs text-slate-400 mt-1 font-mono">
-                {isFarsi ? 'شناسه یکتا:' : 'Case ID:'} <span className="text-purple-400 font-black">{caseData.id}</span> • {isFarsi ? 'تاریخ ثبت:' : 'Created:'} {caseData.createdAt}
+                {isFarsi ? 'شناسه یکتا:' : 'Case ID:'} <span className="text-purple-400 font-black">{caseData.id}</span>{' '}
+                • {isFarsi ? 'تاریخ ثبت:' : 'Created:'} {caseData.createdAt}
               </p>
             </div>
           </div>
@@ -331,7 +357,9 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
             <RefreshCw className="h-4.5 w-4.5" />
           </button>
           <div className="px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl font-mono text-center">
-            <p className="text-[9px] text-slate-500 font-black uppercase tracking-widest">{isFarsi ? 'وضعیت پرونده' : 'STATUS'}</p>
+            <p className="text-[9px] text-slate-500 font-black uppercase tracking-widest">
+              {isFarsi ? 'وضعیت پرونده' : 'STATUS'}
+            </p>
             <p className="text-xs font-black text-purple-400 mt-0.5">{caseData.status}</p>
           </div>
         </div>
@@ -339,10 +367,8 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
 
       {/* Main Grid: Left Chat, Right Details & Timeline */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
         {/* Left column: Chat Panel & Internal Notes */}
         <div className="lg:col-span-2 space-y-6 flex flex-col h-[750px]">
-          
           {/* Chat Window Frame */}
           <div className="flex-1 bg-slate-900 border border-slate-800 rounded-3xl flex flex-col overflow-hidden shadow-xl">
             {/* Chat header */}
@@ -354,7 +380,8 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
                 </span>
               </div>
               <span className="text-[10px] text-slate-500 font-mono">
-                {isFarsi ? 'مدیر رسیدگی:' : 'Escrow Agent:'} <span className="text-slate-300 font-semibold">{caseData.manager}</span>
+                {isFarsi ? 'مدیر رسیدگی:' : 'Escrow Agent:'}{' '}
+                <span className="text-slate-300 font-semibold">{caseData.manager}</span>
               </span>
             </div>
 
@@ -364,7 +391,7 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
                 const isSystem = msg.sender === 'system';
                 const isMe = msg.sender.toLowerCase() === userEmail?.toLowerCase();
                 const isAgent = caseData.manager && msg.sender.toLowerCase() === caseData.manager.toLowerCase();
-                
+
                 const replyTo = msg.replyToId ? getReplyMessage(msg.replyToId) : null;
 
                 return (
@@ -375,12 +402,14 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
                   >
                     {isSystem ? (
                       <div className="my-2 px-4 py-1.5 rounded-full bg-slate-950/80 border border-slate-800 text-[10px] text-slate-400 max-w-[80%] text-center leading-relaxed">
-                        📢 {msg.text}
+                        {msg.text}
                       </div>
                     ) : (
                       <div className="max-w-[85%] sm:max-w-[75%] space-y-1">
                         {/* Sender tag */}
-                        <div className={`flex items-center gap-1.5 px-1 text-[10px] ${isMe ? 'justify-end text-purple-400' : 'text-slate-400'}`}>
+                        <div
+                          className={`flex items-center gap-1.5 px-1 text-[10px] ${isMe ? 'justify-end text-purple-400' : 'text-slate-400'}`}
+                        >
                           <span className="font-black">{msg.senderName}</span>
                           {isAgent && (
                             <span className="text-[8px] bg-purple-500/10 text-purple-400 border border-purple-500/20 px-1 rounded">
@@ -392,8 +421,8 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
                         {/* Message body */}
                         <div
                           className={`p-3.5 rounded-2xl border text-xs relative group ${
-                            isMe 
-                              ? 'bg-[#244A70] border-[#3B82F6]/40 text-white rounded-tr-none' 
+                            isMe
+                              ? 'bg-[#244A70] border-[#3B82F6]/40 text-white rounded-tr-none'
                               : isAgent
                                 ? 'bg-[#243342] border-indigo-500/20 text-slate-100 rounded-tl-none'
                                 : 'bg-[#17212B] border-[#243342] text-slate-100 rounded-tl-none'
@@ -402,7 +431,9 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
                           {/* Render Reply link */}
                           {replyTo && (
                             <div className="p-2 mb-2 bg-slate-900/80 rounded-lg border-l-2 border-purple-500 text-[10px] text-slate-400 text-right truncate">
-                              <span className="font-semibold block text-[8px] text-purple-400">{replyTo.senderName}</span>
+                              <span className="font-semibold block text-[8px] text-purple-400">
+                                {replyTo.senderName}
+                              </span>
                               {replyTo.text}
                             </div>
                           )}
@@ -414,7 +445,9 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
                           {msg.fileUrl && (
                             <div className="mt-2.5 p-3.5 bg-slate-900/90 rounded-xl border border-slate-800 flex items-center justify-between gap-3 text-right">
                               <div className="flex items-center gap-2 truncate">
-                                {msg.fileType === 'image' && <Paperclip className="h-4 w-4 text-emerald-400 shrink-0" />}
+                                {msg.fileType === 'image' && (
+                                  <Paperclip className="h-4 w-4 text-emerald-400 shrink-0" />
+                                )}
                                 {msg.fileType === 'pdf' && <FileText className="h-4 w-4 text-red-400 shrink-0" />}
                                 {msg.fileType === 'zip' && <FileArchive className="h-4 w-4 text-amber-400 shrink-0" />}
                                 {msg.fileType === 'voice' && <Volume2 className="h-4 w-4 text-purple-400 shrink-0" />}
@@ -437,22 +470,58 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
 
                           {/* micro actions */}
                           <div className="flex justify-between items-center mt-2.5 pt-1.5 border-t border-slate-800/40 text-[9px] text-slate-500">
-                            <span>{msg.createdAt}{msg.editedAt ? (isFarsi ? ' · ویرایش' : ' · edited') : ''}{(msg.readBy || []).some((r: string) => r !== msg.sender) ? ' · ✓✓' : ''}</span>
+                            <span>
+                              {msg.createdAt}
+                              {msg.editedAt ? (isFarsi ? ' · ویرایش' : ' · edited') : ''}
+                              {(msg.readBy || []).some((r: string) => r !== msg.sender) ? ' · ' : ''}
+                            </span>
                             <span className="flex items-center gap-2 opacity-0 group-hover:opacity-100">
-                              <button type="button" onClick={() => setReplyToMsg(msg)} className="text-purple-300 font-bold">{isFarsi ? 'پاسخ' : 'Reply'}</button>
-                              <button type="button" onClick={() => navigator.clipboard?.writeText(msg.text || '')} className="text-slate-300 font-bold">{isFarsi ? 'کپی' : 'Copy'}</button>
+                              <button
+                                type="button"
+                                onClick={() => setReplyToMsg(msg)}
+                                className="text-purple-300 font-bold"
+                              >
+                                {isFarsi ? 'پاسخ' : 'Reply'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => navigator.clipboard?.writeText(msg.text || '')}
+                                className="text-slate-300 font-bold"
+                              >
+                                {isFarsi ? 'کپی' : 'Copy'}
+                              </button>
                               {isMe && (
                                 <>
-                                  <button type="button" onClick={async () => {
-                                    const next = window.prompt(isFarsi ? 'متن جدید' : 'New text', msg.text);
-                                    if (!next) return;
-                                    const res = await fetch(`/api/cases/${caseId}/message/${msg.id}/edit`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: userEmail, text: next }) });
-                                    if (res.ok) setCaseData((await res.json()).case);
-                                  }} className="text-slate-300 font-bold">{isFarsi ? 'ویرایش' : 'Edit'}</button>
-                                  <button type="button" onClick={async () => {
-                                    const res = await fetch(`/api/cases/${caseId}/message/${msg.id}/delete`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: userEmail }) });
-                                    if (res.ok) setCaseData((await res.json()).case);
-                                  }} className="text-red-300 font-bold">{isFarsi ? 'حذف' : 'Delete'}</button>
+                                  <button
+                                    type="button"
+                                    onClick={async () => {
+                                      const next = window.prompt(isFarsi ? 'متن جدید' : 'New text', msg.text);
+                                      if (!next) return;
+                                      const res = await fetch(`/api/cases/${caseId}/message/${msg.id}/edit`, {
+                                        method: 'POST',
+                                        headers: { 'Content-Type': 'application/json' },
+                                        body: JSON.stringify({ email: userEmail, text: next }),
+                                      });
+                                      if (res.ok) setCaseData((await res.json()).case);
+                                    }}
+                                    className="text-slate-300 font-bold"
+                                  >
+                                    {isFarsi ? 'ویرایش' : 'Edit'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={async () => {
+                                      const res = await fetch(`/api/cases/${caseId}/message/${msg.id}/delete`, {
+                                        method: 'POST',
+                                        headers: { 'Content-Type': 'application/json' },
+                                        body: JSON.stringify({ email: userEmail }),
+                                      });
+                                      if (res.ok) setCaseData((await res.json()).case);
+                                    }}
+                                    className="text-red-300 font-bold"
+                                  >
+                                    {isFarsi ? 'حذف' : 'Delete'}
+                                  </button>
                                 </>
                               )}
                             </span>
@@ -477,7 +546,11 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
             {recording && (
               <div className="p-3 bg-red-500/15 border-t border-red-500/20 text-center text-xs text-red-400 font-bold flex items-center justify-center gap-2 animate-pulse">
                 <Mic className="h-4.5 w-4.5 text-red-500 animate-bounce" />
-                <span>{isFarsi ? 'صدا در حال ضبط است... (کلیک مجدد جهت ارسال)' : 'Recording voice note... (click mic again to send)'}</span>
+                <span>
+                  {isFarsi
+                    ? 'صدا در حال ضبط است... (کلیک مجدد جهت ارسال)'
+                    : 'Recording voice note... (click mic again to send)'}
+                </span>
               </div>
             )}
 
@@ -485,7 +558,9 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
             {replyToMsg && (
               <div className="p-3 bg-purple-600/10 border-t border-purple-500/20 flex justify-between items-center text-xs text-purple-300">
                 <div className="truncate">
-                  <span className="font-bold block text-[9px] text-purple-400">{isFarsi ? 'پاسخ به:' : 'Replying to:'} {replyToMsg.senderName}</span>
+                  <span className="font-bold block text-[9px] text-purple-400">
+                    {isFarsi ? 'پاسخ به:' : 'Replying to:'} {replyToMsg.senderName}
+                  </span>
                   <span className="truncate block mt-0.5">{replyToMsg.text || replyToMsg.fileName}</span>
                 </div>
                 <button
@@ -508,19 +583,14 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
               >
                 <Paperclip className="h-4.5 w-4.5" />
               </button>
-              <input
-                type="file"
-                ref={fileInputRef}
-                onChange={handleFileUpload}
-                className="hidden"
-              />
+              <input type="file" ref={fileInputRef} onChange={handleFileUpload} className="hidden" />
 
               <button
                 type="button"
                 onClick={handleVoiceRecord}
                 className={`p-3 rounded-xl border transition shrink-0 cursor-pointer ${
-                  recording 
-                    ? 'bg-red-500/20 border-red-500 text-red-400 animate-bounce' 
+                  recording
+                    ? 'bg-red-500/20 border-red-500 text-red-400 animate-bounce'
                     : 'bg-slate-900 hover:bg-slate-800 border-slate-800 hover:border-slate-700 text-slate-400 hover:text-white'
                 }`}
                 title={isFarsi ? 'ارسال پیام صوتی' : 'Voice message'}
@@ -553,7 +623,7 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
             <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl space-y-4">
               <h3 className="text-xs font-black text-amber-400 flex items-center gap-2 border-b border-slate-800 pb-2">
                 <Shield className="h-4 w-4" />
-                <span>📝 یادداشت‌های داخلی مدیران (مخفی از خریدار و فروشنده)</span>
+                <span> یادداشت‌های داخلی مدیران (مخفی از خریدار و فروشنده)</span>
               </h3>
 
               <form onSubmit={handleAddInternalNote} className="flex gap-2">
@@ -568,13 +638,16 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
                   type="submit"
                   className="bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl px-4 py-2 text-xs font-black transition cursor-pointer"
                 >
+                  {' '}
                   افزودن
                 </button>
               </form>
 
               <div className="space-y-2 max-h-[150px] overflow-y-auto">
                 {caseData.internalNotes && caseData.internalNotes.length === 0 ? (
-                  <p className="text-[10px] text-slate-500 text-center py-2">هیچ یادداشت داخلی برای این پرونده ثبت نشده است.</p>
+                  <p className="text-[10px] text-slate-500 text-center py-2">
+                    هیچ یادداشت داخلی برای این پرونده ثبت نشده است.
+                  </p>
                 ) : (
                   caseData.internalNotes?.map((note: any) => (
                     <div key={note.id} className="p-3 bg-slate-950 border border-slate-800/60 rounded-xl">
@@ -589,12 +662,10 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
               </div>
             </div>
           )}
-
         </div>
 
         {/* Right column: Details, Timeline, Admin management */}
         <div className="space-y-6">
-          
           {/* Timeline Visualizer */}
           <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl">
             <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest border-b border-slate-800 pb-2 mb-4">
@@ -607,22 +678,22 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
                 return (
                   <div key={step.key} className="relative flex items-start gap-3 text-right">
                     {/* Circle Indicator */}
-                    <span className={`absolute right-[-21px] top-1.5 w-2.5 h-2.5 rounded-full z-10 border ${
-                      step.done 
-                        ? 'bg-emerald-500 border-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.5)]' 
-                        : isCurrent
-                          ? 'bg-purple-500 border-purple-400 shadow-[0_0_10px_rgba(168,85,247,0.5)] animate-pulse'
-                          : 'bg-slate-800 border-slate-700'
-                    }`} />
+                    <span
+                      className={`absolute right-[-21px] top-1.5 w-2.5 h-2.5 rounded-full z-10 border ${
+                        step.done
+                          ? 'bg-emerald-500 border-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.5)]'
+                          : isCurrent
+                            ? 'bg-purple-500 border-purple-400 shadow-[0_0_10px_rgba(168,85,247,0.5)] animate-pulse'
+                            : 'bg-slate-800 border-slate-700'
+                      }`}
+                    />
 
                     <div className="flex-1">
-                      <p className={`text-xs font-bold ${
-                        step.done 
-                          ? 'text-slate-200' 
-                          : isCurrent
-                            ? 'text-purple-400 font-extrabold'
-                            : 'text-slate-500'
-                      }`}>
+                      <p
+                        className={`text-xs font-bold ${
+                          step.done ? 'text-slate-200' : isCurrent ? 'text-purple-400 font-extrabold' : 'text-slate-500'
+                        }`}
+                      >
                         {step.title}
                       </p>
                       {step.done && step.date && (
@@ -638,7 +709,7 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
           {/* Details Card */}
           <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl space-y-4">
             <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest border-b border-slate-800 pb-2">
-              {isFarsi ? '📋 جزئیات معامله' : 'Deal Details Folder'}
+              {isFarsi ? ' جزئیات معامله' : 'Deal Details Folder'}
             </h3>
 
             <div className="space-y-3 font-mono text-[11px]">
@@ -660,45 +731,75 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
               </div>
               <div className="flex justify-between py-1.5 border-b border-slate-800">
                 <span className="text-slate-500">{isFarsi ? 'اولویت پرونده:' : 'Priority:'}</span>
-                <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                  caseData.priority === 'Critical' ? 'bg-red-500/10 text-red-400' :
-                  caseData.priority === 'High' ? 'bg-amber-500/10 text-amber-400' :
-                  'bg-slate-800 text-slate-400'
-                }`}>
+                <span
+                  className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                    caseData.priority === 'Critical'
+                      ? 'bg-red-500/10 text-red-400'
+                      : caseData.priority === 'High'
+                        ? 'bg-amber-500/10 text-amber-400'
+                        : 'bg-slate-800 text-slate-400'
+                  }`}
+                >
                   {caseData.priority}
                 </span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-slate-800">
                 <span className="text-slate-500">{isFarsi ? 'پرداخت سپرده:' : 'Payment:'}</span>
-                <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                  caseData.paymentStatus === 'Paid' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-red-500/10 text-red-400'
-                }`}>
-                  {caseData.paymentStatus === 'Paid' ? (isFarsi ? 'پرداخت شده' : 'Paid') : (isFarsi ? 'معلق' : 'Awaiting')}
+                <span
+                  className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                    caseData.paymentStatus === 'Paid'
+                      ? 'bg-emerald-500/10 text-emerald-400'
+                      : 'bg-red-500/10 text-red-400'
+                  }`}
+                >
+                  {caseData.paymentStatus === 'Paid'
+                    ? isFarsi
+                      ? 'پرداخت شده'
+                      : 'Paid'
+                    : isFarsi
+                      ? 'معلق'
+                      : 'Awaiting'}
                 </span>
               </div>
               <div className="flex justify-between py-1.5">
                 <span className="text-slate-500">{isFarsi ? 'احراز هویت طرفین:' : 'KYC Verification:'}</span>
-                <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                  caseData.authStatus === 'Verified' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-slate-800 text-slate-400'
-                }`}>
-                  {caseData.authStatus === 'Verified' ? (isFarsi ? 'تایید شده' : 'Verified') : (isFarsi ? 'تایید نشده' : 'Not Verified')}
+                <span
+                  className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                    caseData.authStatus === 'Verified'
+                      ? 'bg-emerald-500/10 text-emerald-400'
+                      : 'bg-slate-800 text-slate-400'
+                  }`}
+                >
+                  {caseData.authStatus === 'Verified'
+                    ? isFarsi
+                      ? 'تایید شده'
+                      : 'Verified'
+                    : isFarsi
+                      ? 'تایید نشده'
+                      : 'Not Verified'}
                 </span>
               </div>
             </div>
 
             {/* General Description */}
             <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-2xl">
-              <p className="text-[10px] text-slate-400 font-bold mb-1">{isFarsi ? 'شرح توافق و جزئیات:' : 'Agreement Details:'}</p>
-              <p className="text-xs text-slate-300 leading-relaxed font-sans">{caseData.details.dealDetails || (isFarsi ? 'هیچ توضیحی ثبت نشده است.' : 'No description provided.')}</p>
+              <p className="text-[10px] text-slate-400 font-bold mb-1">
+                {isFarsi ? 'شرح توافق و جزئیات:' : 'Agreement Details:'}
+              </p>
+              <p className="text-xs text-slate-300 leading-relaxed font-sans">
+                {caseData.details.dealDetails || (isFarsi ? 'هیچ توضیحی ثبت نشده است.' : 'No description provided.')}
+              </p>
             </div>
 
             {/* Security Notice Card */}
             <div className="p-4 rounded-2xl bg-amber-500/5 border border-amber-500/10 flex items-start gap-2.5 text-right font-sans">
               <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
               <div>
-                <p className="text-xs font-bold text-amber-500">{isFarsi ? 'دستورالعمل امنیتی واسطه‌گری' : 'Escrow Security Guidelines'}</p>
+                <p className="text-xs font-bold text-amber-500">
+                  {isFarsi ? 'دستورالعمل امنیتی واسطه‌گری' : 'Escrow Security Guidelines'}
+                </p>
                 <p className="text-[10px] text-slate-400 leading-relaxed mt-1">
-                  {isFarsi 
+                  {isFarsi
                     ? '۱. هرگز اطلاعات اکانت را قبل از تایید پرداخت توسط کارشناس ارسال نکنید.\n۲. احراز هویت دو مرحله‌ای الزامی است.\n۳. تمام ارتباطات باید در این پرونده ثبت گردد.'
                     : '1. Never share credentials until the agent confirms deposit.\n2. Double factor authorization is required.\n3. All agreements must be documented here.'}
                 </p>
@@ -711,7 +812,7 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
             <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl space-y-4">
               <h3 className="text-xs font-black text-purple-400 border-b border-slate-800 pb-2 flex items-center gap-2">
                 <Shield className="h-4 w-4" />
-                <span>⚙ ابزارها و پنل مدیریتی پرونده</span>
+                <span> ابزارها و پنل مدیریتی پرونده</span>
               </h3>
 
               {/* Status Update Select */}
@@ -798,17 +899,16 @@ export default function EscrowCaseView({ caseId, userEmail, isFarsi, onBack }: E
                 >
                   <option value="در انتظار تعیین مدیر">در انتظار تعیین مدیر</option>
                   {adminsList.map((adm: any) => (
-                      <option key={adm.email} value={adm.email}>{adm.email}</option>
+                    <option key={adm.email} value={adm.email}>
+                      {adm.email}
+                    </option>
                   ))}
                 </select>
               </div>
             </div>
           )}
-
         </div>
-
       </div>
-
     </div>
   );
 }

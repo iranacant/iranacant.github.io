@@ -203,27 +203,27 @@ To enforce secure operations across both backend APIs and frontend routes, the s
 
 | UI Module / Endpoint | Super Admin | Admin | Support | Moderator | Finance | Content Mgr | USER |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **🏠 Dashboard** | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✕ |
-| **👤 Users (View/Edit)** | ✓ | ✓ | ✕ | ✓ | ✕ | ✕ | ✕ |
-| **👤 Users (Ban/Delete)** | ✓ | ✕ | ✕ | ✕ | ✕ | ✕ | ✕ |
-| **👮 Admins Management** | ✓ | ✕ | ✕ | ✕ | ✕ | ✕ | ✕ |
-| **🛡 Roles & Permissions**| ✓ | ✕ | ✕ | ✕ | ✕ | ✕ | ✕ |
-| **💬 Support Live Chats** | ✓ | ✓ | ✓ | ✕ | ✕ | ✕ | ✕ |
-| **🎫 User Tickets Queue** | ✓ | ✓ | ✓ | ✕ | ✕ | ✕ | ✕ |
-| **📋 Appraisal Tickets** | ✓ | ✓ | ✕ | ✓ | ✓ | ✕ | ✕ |
-| **📁 Media Manager** | ✓ | ✓ | ✓ | ✕ | ✕ | ✓ | ✕ |
-| **🎮 Game Configs** | ✓ | ✓ | ✕ | ✕ | ✕ | ✕ | ✕ |
-| **📰 CMS & Banners** | ✓ | ✓ | ✕ | ✕ | ✕ | ✓ | ✕ |
-| **📊 Reports & Stats** | ✓ | ✓ | ✕ | ✕ | ✓ | ✕ | ✕ |
-| **📡 Telemetry Live** | ✓ | ✓ | ✕ | ✕ | ✕ | ✕ | ✕ |
-| **📝 System Logs CLI** | ✓ | ✕ | ✕ | ✕ | ✕ | ✕ | ✕ |
-| **🗄 DB Backup** | ✓ | ✕ | ✕ | ✕ | ✕ | ✕ | ✕ |
-| **⚙ Global Settings** | ✓ | ✓ | ✕ | ✕ | ✓ | ✕ | ✕ |
-| **🔌 API Gateway Config** | ✓ | ✕ | ✕ | ✕ | ✕ | ✕ | ✕ |
-| **📧 Email Dispatcher** | ✓ | ✓ | ✓ | ✕ | ✕ | ✕ | ✕ |
-| **📱 SMS Nodes** | ✓ | ✓ | ✕ | ✕ | ✕ | ✕ | ✕ |
-| **💳 Invoices Ledger** | ✓ | ✓ | ✕ | ✕ | ✓ | ✕ | ✕ |
-| **💰 Wallet Balance Adjust**| ✓ | ✕ | ✕ | ✕ | ✓ | ✕ | ✕ |
+| ** Dashboard** |  |  |  |  |  |  |  |
+| ** Users (View/Edit)** |  |  |  |  |  |  |  |
+| ** Users (Ban/Delete)** |  |  |  |  |  |  |  |
+| ** Admins Management** |  |  |  |  |  |  |  |
+| ** Roles & Permissions**|  |  |  |  |  |  |  |
+| ** Support Live Chats** |  |  |  |  |  |  |  |
+| ** User Tickets Queue** |  |  |  |  |  |  |  |
+| ** Appraisal Tickets** |  |  |  |  |  |  |  |
+| ** Media Manager** |  |  |  |  |  |  |  |
+| ** Game Configs** |  |  |  |  |  |  |  |
+| ** CMS & Banners** |  |  |  |  |  |  |  |
+| ** Reports & Stats** |  |  |  |  |  |  |  |
+| ** Telemetry Live** |  |  |  |  |  |  |  |
+| ** System Logs CLI** |  |  |  |  |  |  |  |
+| ** DB Backup** |  |  |  |  |  |  |  |
+| ** Global Settings** |  |  |  |  |  |  |  |
+| ** API Gateway Config** |  |  |  |  |  |  |  |
+| ** Email Dispatcher** |  |  |  |  |  |  |  |
+| ** SMS Nodes** |  |  |  |  |  |  |  |
+| ** Invoices Ledger** |  |  |  |  |  |  |  |
+| ** Wallet Balance Adjust**|  |  |  |  |  |  |  |
 
 ---
 
@@ -264,12 +264,12 @@ To enforce secure operations across both backend APIs and frontend routes, the s
 
 The `/admin` route renders the unified dashboard. Inside the sidebar, the administrator can navigate through **23 functional screens**. Below are the visual layouts, interaction workflows, and components for each:
 
-### 5.1 🏠 Dashboard (Control Center)
+### 5.1  Dashboard (Control Center)
 - **Top Row Statistics**: Grid showing total registered users, active escrow deals volume, completed eFootball/COD appraisals, and lifetime platform revenue in USD.
 - **Performance Telemetry**: Dual chart tracking CPU, Memory load, and request volume over time.
 - **Interactive Action Rails**: Fast link widgets to create an admin account, reset passwords, or view urgent disputes.
 
-### 5.2 👤 Users (Database Directory)
+### 5.2  Users (Database Directory)
 - **Directory Table**: Fully searchable directory table supporting filters for roles (`Super Admin`, `Admin`, etc.) and account states (`Active`, `Suspended`, `Banned`).
 - **User Action Drawer**: Clicking a user opens a slider profile view. In-app features:
   - **Identities Summary**: Registration dates, linked device list, active sessions.
@@ -277,19 +277,19 @@ The `/admin` route renders the unified dashboard. Inside the sidebar, the admini
   - **Balance Adjuster**: Form input to instantly add or deduct wallet USD currency.
   - **Password Changer**: Form to override the user's login password.
 
-### 5.3 👮 Admins (Administrative Roster)
+### 5.3  Admins (Administrative Roster)
 - Displays all administrative personnel.
 - Provisioning form to easily create and authorize new administrative nodes by assigning their starting specialization role.
 
-### 5.4 🛡 Roles (Role Matrix Mapper)
+### 5.4  Roles (Role Matrix Mapper)
 - Interactive grid matrix displaying privileges mapped across roles (`Super Admin`, `Admin`, `Support`, `Moderator`, `Finance`, `Content Manager`).
 - Permits Super Admin to visually toggle checkboxes, adding or revoking endpoint permission classes dynamically.
 
-### 5.5 🔑 Permissions (Fine-grained Authorization)
+### 5.5  Permissions (Fine-grained Authorization)
 - Panel highlighting specific restricted operations (e.g., direct SQL execution, user accounts hard deletion).
 - Shows who holds these permissions, detailing active authorization stamps.
 
-### 5.6 💬 Support Chats (Live Thread stream)
+### 5.6  Support Chats (Live Thread stream)
 - **Conversations Split Layout**: 
   - Left pane lists threads sorted by active state with an online status glow indicator. Includes a real-time keyword filter.
   - Right pane presents the active chat box.
@@ -298,61 +298,61 @@ The `/admin` route renders the unified dashboard. Inside the sidebar, the admini
   - **Inline Message Actions**: Hovering over sent messages reveals a trash can to delete or a pencil to edit.
   - **File & Image Attachments**: Dedicated file input which appends asset URLs directly inside the message payload.
 
-### 5.7 🎫 Tickets (Support Tickets Queue)
+### 5.7  Tickets (Support Tickets Queue)
 - Lists support-specific tickets (e.g., "Middleman Escrow Issues", "Payment Delays").
 - Unified support reply form allowing managers to respond or close the ticket.
 
-### 5.8 📋 Appraisal Requests (Valuation Queue)
+### 5.8  Appraisal Requests (Valuation Queue)
 - Unified queue of appraisal tickets waiting for valuation reviews (Call of Duty, Clash of Clans, eFootball).
 - **Manual Pricing Form**: Provides deep parameter calculations. The expert inputs final appraisal valuation, writes custom advice, and issues a secured stamp certificate.
 
-### 5.9 🔔 Broadcast (Mass Notification Dispatcher)
+### 5.9  Broadcast (Mass Notification Dispatcher)
 - Direct form panel featuring a text input and alert level selections (`info`, `success`, `warn`, `error`).
 - Submitting sends a global system notice to *every single user's notification array* instantly.
 
-### 5.10 📁 Files (Visual Media Manager)
+### 5.10  Files (Visual Media Manager)
 - Grid layout highlighting uploaded screenshots, passport KYC documents, and proof-of-payment receipts.
 - Direct file inspector to audit uploaded files or clean storage paths.
 
-### 5.11 🎮 Games (Multiplayer Metadata Configuration)
+### 5.11  Games (Multiplayer Metadata Configuration)
 - Form to edit general multiplayer game properties, dynamic level multipliers, and legendary asset values used by the online auto-appraisal calculator.
 
-### 5.12 📰 CMS (Content Management System)
+### 5.12  CMS (Content Management System)
 - Unified interface to modify static elements in the user space (e.g., homepage announcement banners, eFootball news tickers, help articles, and FAQ accordions).
 
-### 5.13 📊 Reports & Stats (Financial Ledgers)
+### 5.13  Reports & Stats (Financial Ledgers)
 - Detailed analytical ledger summing active trades, total USD volumes, escrow commission logs, and user wallet withdrawals.
 
-### 5.14 📈 Analytics (Growth Trends)
+### 5.14  Analytics (Growth Trends)
 - Interactive graph plotting user signups, appraisal submissions, and volume curves over 30-day windows.
 
-### 5.15 📡 Telemetry (VM Virtual Machine Resources)
+### 5.15  Telemetry (VM Virtual Machine Resources)
 - Visual meters tracing Node.js container resource consumption, current memory heap, active client socket connections, and system uptime metrics.
 
-### 5.16 📝 System Logs (SQLite DB Raw CLI Console)
+### 5.16  System Logs (SQLite DB Raw CLI Console)
 - **Database terminal sandbox**: High-privilege CLI workspace.
 - **SQL Execution Console**: Text editor permitting the Super Admin to write and execute SQL statements directly on the production-replica SQL database. Shows real tabular row results or detailed database parsing errors in real-time.
 
-### 5.17 🗄 Backup (Database Backups Node)
+### 5.17  Backup (Database Backups Node)
 - Form enabling instant download of the complete `database.json` file.
 - Restore console to upload a backup JSON state, instantly replacing database state safely.
 
-### 5.18 ⚙ Settings (System Constants & Formulas)
+### 5.18  Settings (System Constants & Formulas)
 - Fields to configure the platform constants: commission percentage (%), base Dollar exchange rate to Tomans (e.g., `68500`), minimum transaction fees, and 2FA policy options.
 
-### 5.19 🔌 API Gateway (Dynamic Integrations Console)
+### 5.19  API Gateway (Dynamic Integrations Console)
 - Active dashboard mapping integrated public/private API keys, payment gateway links, and dynamic webhook configurations.
 
-### 5.20 📧 Email Logs (Mail Dispatcher Ledger)
+### 5.20  Email Logs (Mail Dispatcher Ledger)
 - Logs detailing sent notifications and emails dispatching account valuation stamps to users.
 
-### 5.21 📱 SMS Systems (2FA Dispatch Logs)
+### 5.21  SMS Systems (2FA Dispatch Logs)
 - Log console detailing simulated SMS dispatcher events and authorization codes sent to users' phone numbers.
 
-### 5.22 💳 Invoices / Payments (Invoicing Ledger)
+### 5.22  Invoices / Payments (Invoicing Ledger)
 - Database table highlighting invoice statuses (`Paid`, `Pending`, `Delivered`) and buyer/seller billing references.
 
-### 5.23 💰 Wallets Ledger (Treasury Audit Ledger)
+### 5.23  Wallets Ledger (Treasury Audit Ledger)
 - Live treasury sheet detailing account deposit operations, user balance increments, and withdrawal logs.
 
 ---

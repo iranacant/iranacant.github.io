@@ -1,10 +1,12 @@
+import { queueRemoteSave, sha256, startRemoteSync } from './remote-db';
+
 export const PAGES_ADMIN = {
   email: 'jasadra749@gmail.com',
   password: 'IranAcant#2026',
   role: 'ADMIN',
   username: 'jasadra749',
   mobile: '',
-  avatar: '👨‍💻',
+  avatar: '',
 };
 
 type StaticUser = {
@@ -18,6 +20,8 @@ type StaticUser = {
   isBanned?: boolean;
   status?: string;
   createdAt?: string;
+  updatedAt?: string;
+  passwordHash?: string;
   deleted?: boolean;
 };
 
@@ -25,7 +29,11 @@ const KEY = 'iranacant-static-db-v1';
 const SUPPORT_EMAIL = PAGES_ADMIN.email.toLowerCase();
 
 export function isSupportIdentity(value?: string) {
-  return String(value || '').trim().toLowerCase() === SUPPORT_EMAIL;
+  return (
+    String(value || '')
+      .trim()
+      .toLowerCase() === SUPPORT_EMAIL
+  );
 }
 
 type ChatMessage = {
@@ -53,7 +61,9 @@ type StaticDb = {
   chatMessages: ChatMessage[];
 };
 
-function loadDb(): StaticDb {
+export type SharedDb = StaticDb;
+
+export function loadDb(): StaticDb {
   const fresh: StaticDb = { users: [{ ...PAGES_ADMIN }], tickets: [], chatMessages: [] };
   try {
     const raw = localStorage.getItem(KEY);
@@ -76,7 +86,7 @@ function loadDb(): StaticDb {
   }
 }
 
-function saveDb(db: StaticDb) {
+export function saveDb(db: StaticDb, options?: { remote?: boolean }) {
   let stored: StaticDb | null = null;
   try {
     const raw = localStorage.getItem(KEY);
@@ -92,7 +102,7 @@ function saveDb(db: StaticDb) {
   for (const message of db.chatMessages || []) messages.set(message.id, { ...messages.get(message.id), ...message });
   const next: StaticDb = {
     users: Array.from(users.values()),
-    tickets: db.tickets?.length ? db.tickets : (stored?.tickets || []),
+    tickets: db.tickets?.length ? db.tickets : stored?.tickets || [],
     chatMessages: Array.from(messages.values()),
   };
   localStorage.setItem(KEY, JSON.stringify(next));
@@ -101,6 +111,9 @@ function saveDb(db: StaticDb) {
   db.tickets = next.tickets;
   window.dispatchEvent(new Event('iranacant-db'));
   window.dispatchEvent(new Event('iranacant-chat'));
+  if (options?.remote !== false) {
+    import('./remote-db').then((remote) => remote.queueRemoteSave());
+  }
 }
 
 function json(body: unknown, status = 200) {
@@ -132,17 +145,21 @@ function accountFrom(input: Partial<StaticUser> & { email: string; password: str
     role: input.role || 'USER',
     username: String(input.username || email.split('@')[0] || 'کاربر'),
     mobile: String(input.mobile || ''),
-    avatar: input.avatar || '👤',
+    avatar: input.avatar || '',
     walletBalance: Number(input.walletBalance || 0),
     isBanned: Boolean(input.isBanned),
     status: input.status || 'Active',
     createdAt: input.createdAt || new Date().toISOString().slice(0, 10),
+    updatedAt: input.updatedAt || new Date().toISOString(),
+    passwordHash: input.passwordHash,
     deleted: false,
   };
 }
 
 function cleanEmail(value: unknown) {
-  return String(value || '').trim().toLowerCase();
+  return String(value || '')
+    .trim()
+    .toLowerCase();
 }
 
 function isAdminRole(role?: string) {
@@ -189,30 +206,37 @@ function handleChat(path: string, params: URLSearchParams, method: string, body:
         if (!grouped.has(id)) grouped.set(id, null);
       }
     }
-    const conversations = Array.from(grouped.entries()).map(([id, last]) => {
-      const owner = id.startsWith('support:') ? id.slice(8) : '';
-      const other = owner === email ? SUPPORT_EMAIL : owner;
-      const counterpart = findUser(db, other);
-      const hideSupport = isSupportIdentity(other);
-      return {
-        id,
-        email: hideSupport ? '' : other,
-        username: hideSupport ? supportName() : (counterpart?.username || 'کاربر'),
-        lastMessage: last && !last.deleted ? last.text : '',
-        lastAt: last?.createdAtIso || '',
-        unread: db.chatMessages.filter((message) =>
-          message.conversationId === id && !message.deleted && cleanEmail(message.sender) !== email && !(message.readBy || []).includes(email)
-        ).length,
-        online: false,
-      };
-    }).sort((a, b) => String(b.lastAt).localeCompare(String(a.lastAt)));
+    const conversations = Array.from(grouped.entries())
+      .map(([id, last]) => {
+        const owner = id.startsWith('support:') ? id.slice(8) : '';
+        const other = owner === email ? SUPPORT_EMAIL : owner;
+        const counterpart = findUser(db, other);
+        const hideSupport = isSupportIdentity(other);
+        return {
+          id,
+          email: hideSupport ? '' : other,
+          username: hideSupport ? supportName() : counterpart?.username || 'کاربر',
+          lastMessage: last && !last.deleted ? last.text : '',
+          lastAt: last?.createdAtIso || '',
+          unread: db.chatMessages.filter(
+            (message) =>
+              message.conversationId === id &&
+              !message.deleted &&
+              cleanEmail(message.sender) !== email &&
+              !(message.readBy || []).includes(email),
+          ).length,
+          online: false,
+        };
+      })
+      .sort((a, b) => String(b.lastAt).localeCompare(String(a.lastAt)));
     return json(conversations);
   }
 
   if (path === '/api/chat/messages' && method === 'GET') {
     const email = cleanEmail(params.get('email'));
     const conversationId = String(params.get('conversationId') || '');
-    if (!canAccessConversation(db, email, conversationId)) return json({ error: 'دسترسی به این گفتگو مجاز نیست.' }, 403);
+    if (!canAccessConversation(db, email, conversationId))
+      return json({ error: 'دسترسی به این گفتگو مجاز نیست.' }, 403);
     const messages = db.chatMessages
       .filter((message) => message.conversationId === conversationId)
       .map(visibleChatMessage)
@@ -231,11 +255,16 @@ function handleChat(path: string, params: URLSearchParams, method: string, body:
     if (!isAdminRole(user.role) && owner !== email) return json({ error: 'دسترسی به این گفتگو مجاز نیست.' }, 403);
     const receiver = email === owner ? SUPPORT_EMAIL : owner;
     if (!receiver || receiver === email) return json({ error: 'گیرنده پیام نامعتبر است.' }, 400);
-    const text = String(body.text || '').replace(/<[^>]*>/g, '').slice(0, 4000).trim();
+    const text = String(body.text || '')
+      .replace(/<[^>]*>/g, '')
+      .slice(0, 4000)
+      .trim();
     if (!text) return json({ error: 'متن پیام خالی است.' }, 400);
     const clientMessageId = String(body.clientMessageId || '');
     const existing = clientMessageId
-      ? db.chatMessages.find((message) => message.clientMessageId === clientMessageId && message.conversationId === conversationId)
+      ? db.chatMessages.find(
+          (message) => message.clientMessageId === clientMessageId && message.conversationId === conversationId,
+        )
       : undefined;
     if (existing) return json({ success: true, message: visibleChatMessage(existing), duplicate: true });
     const now = new Date();
@@ -245,7 +274,7 @@ function handleChat(path: string, params: URLSearchParams, method: string, body:
       conversationId,
       sender: email,
       receiver,
-      senderName: isSupportIdentity(email) || isAdminRole(user.role) ? supportName() : (user.username || 'کاربر'),
+      senderName: isSupportIdentity(email) || isAdminRole(user.role) ? supportName() : user.username || 'کاربر',
       text,
       replyToId: body.replyToId ? String(body.replyToId) : null,
       userEmail: owner,
@@ -267,7 +296,10 @@ function handleChat(path: string, params: URLSearchParams, method: string, body:
     const message = db.chatMessages.find((item) => item.id === decodeURIComponent(editMatch[1]));
     if (!message) return json({ error: 'پیام پیدا نشد.' }, 404);
     if (cleanEmail(message.sender) !== email) return json({ error: 'فقط فرستنده می‌تواند پیام را ویرایش کند.' }, 403);
-    message.text = String(body.text || '').replace(/<[^>]*>/g, '').slice(0, 4000).trim();
+    message.text = String(body.text || '')
+      .replace(/<[^>]*>/g, '')
+      .slice(0, 4000)
+      .trim();
     message.editedAt = new Date().toISOString();
     saveDb(db);
     return json({ success: true, message: visibleChatMessage(message) });
@@ -289,7 +321,8 @@ function handleChat(path: string, params: URLSearchParams, method: string, body:
   if (path === '/api/chat/read' && method === 'POST') {
     const email = cleanEmail(body.email);
     const conversationId = String(body.conversationId || '');
-    if (!canAccessConversation(db, email, conversationId)) return json({ error: 'دسترسی به این گفتگو مجاز نیست.' }, 403);
+    if (!canAccessConversation(db, email, conversationId))
+      return json({ error: 'دسترسی به این گفتگو مجاز نیست.' }, 403);
     const changed: ChatMessage[] = [];
     for (const message of db.chatMessages) {
       if (message.conversationId !== conversationId || message.deleted) continue;
@@ -321,16 +354,30 @@ async function handleApi(path: string, params: URLSearchParams, init?: RequestIn
   }
 
   if (path === '/api/auth/login' && method === 'POST') {
-    const email = String(body.email || '').trim().toLowerCase();
-    const user = db.users.find((item: StaticUser) => item.email.toLowerCase() === email || item.username.toLowerCase() === email);
-    if (!user || user.deleted || user.password !== body.password) {
+    const email = String(body.email || '')
+      .trim()
+      .toLowerCase();
+    const supplied = String(body.password || '');
+    const passwordHash = await sha256(supplied);
+    const user = db.users.find(
+      (item: StaticUser) => item.email.toLowerCase() === email || item.username.toLowerCase() === email,
+    );
+    const passwordOk = !!user && (user.password === supplied || user.passwordHash === passwordHash);
+    if (!user || user.deleted || !passwordOk) {
       return json({ error: 'ایمیل یا رمز عبور نادرست است.' }, 401);
+    }
+    if (!user.passwordHash) {
+      user.passwordHash = passwordHash;
+      user.updatedAt = new Date().toISOString();
+      saveDb(db);
     }
     return json(publicUser(user));
   }
 
   if (path === '/api/auth/register' && method === 'POST') {
-    const email = String(body.email || '').trim().toLowerCase();
+    const email = String(body.email || '')
+      .trim()
+      .toLowerCase();
     if (!email || !body.password) return json({ error: 'ایمیل و رمز عبور الزامی است.' }, 400);
     const user = accountFrom({
       email,

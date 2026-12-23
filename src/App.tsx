@@ -1,24 +1,43 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Home from './components/Home';
 import Valuation from './components/Valuation';
 import SupportTickets from './components/SupportTickets';
+import RulesPage from './components/RulesPage';
 import Dashboards from './components/Dashboards';
 import Escrow from './components/Escrow';
 import Chatbot from './components/Chatbot';
 import StatusPage from './components/StatusPage';
 import UserProfile from './components/UserProfile';
 import AdminPanel from './components/AdminPanel';
+import AiAssistant from './components/AiAssistant';
 import EscrowCaseView from './components/EscrowCaseView';
 import { PricingFormulas } from './types';
 import { ValuationTicket } from './data';
 import { isAdminPath, isAdminRole, sitePath } from './lib/auth';
+import { DEFAULT_DESIGN_STYLE, isDesignStyle, type DesignStyle } from './lib/designStyles';
 import GoogleAuthButton from './components/GoogleAuthButton';
-import { ShieldCheck, Lock, Compass, Languages, Laptop, Search, Sparkles, X, FileText, Sliders, Activity } from 'lucide-react';
+import {
+  ShieldCheck,
+  Lock,
+  Compass,
+  Bot,
+  Languages,
+  Laptop,
+  Search,
+  Sparkles,
+  X,
+  FileText,
+  Sliders,
+  Activity,
+  MessageCircle,
+  ArrowUp,
+} from 'lucide-react';
 
 export default function App() {
   // Global View Settings
   const [currentTab, setCurrentTab] = useState<string>('home'); // Now defaults to the stunning new Home Page!
+  const [scrollProgress, setScrollProgress] = useState(0);
   const [activeCaseId, setActiveCaseId] = useState<string | null>(() => {
     const match = window.location.pathname.match(/^\/cases\/([A-Za-z0-9-]+)/);
     return match ? match[1] : null;
@@ -35,7 +54,7 @@ export default function App() {
     };
     window.addEventListener('popstate', handleLocationChange);
     const originalPushState = window.history.pushState;
-    window.history.pushState = function(...args) {
+    window.history.pushState = function (...args) {
       const result = originalPushState.apply(this, args);
       handleLocationChange();
       return result;
@@ -72,6 +91,17 @@ export default function App() {
     localStorage.setItem('isFarsi', String(isFarsi));
   }, [isFarsi]);
 
+  // Visual design style: material, fantasy (illustrated), parallax or minimal
+  const [designStyle, setDesignStyle] = useState<DesignStyle>(() => {
+    const saved = localStorage.getItem('designStyle');
+    return isDesignStyle(saved) ? saved : DEFAULT_DESIGN_STYLE;
+  });
+
+  useEffect(() => {
+    localStorage.setItem('designStyle', designStyle);
+    document.documentElement.dataset.style = designStyle;
+  }, [designStyle]);
+
   // Authenticated state
   const [userEmail, setUserEmail] = useState<string | null>(() => {
     return localStorage.getItem('userEmail');
@@ -100,12 +130,30 @@ export default function App() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setShowCommandPalette(prev => !prev);
+        setShowCommandPalette((prev) => !prev);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
+
+  // Close the login dialog and command palette with Escape, and lock page scroll while open
+  useEffect(() => {
+    if (!showLoginModal && !showCommandPalette) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowLoginModal(false);
+        setShowCommandPalette(false);
+      }
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [showLoginModal, showCommandPalette]);
 
   useEffect(() => {
     if (currentTab !== 'faq') return;
@@ -139,7 +187,7 @@ export default function App() {
     cocThBasePrice_15: 240,
     cocThBasePrice_16: 310,
     cocHeroMultiplier: 0.8,
-    cocWallMultiplier: 50
+    cocWallMultiplier: 50,
   });
 
   // Dynamic live exchange rate (USD to Toman)
@@ -179,7 +227,7 @@ export default function App() {
       } catch (e) {
         console.error('Error fetching exchange rates:', e);
       }
-      
+
       await fetchTickets();
     };
 
@@ -212,7 +260,7 @@ export default function App() {
     }
 
     const endpoint = isRegisterMode ? '/api/auth/register' : '/api/auth/login';
-    const payload = isRegisterMode 
+    const payload = isRegisterMode
       ? { email: loginEmail, password: loginPassword, username: registerUsername, mobile: registerMobile }
       : { email: loginEmail, password: loginPassword };
 
@@ -220,7 +268,7 @@ export default function App() {
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
       });
 
       const data = await res.json();
@@ -233,7 +281,7 @@ export default function App() {
       setUserRole(data.role);
       localStorage.setItem('userEmail', data.email);
       localStorage.setItem('userRole', data.role);
-      
+
       const isAdmin = isAdminRole(data.role);
       if (isAdmin) {
         window.history.pushState(null, '', sitePath('/admin'));
@@ -281,7 +329,7 @@ export default function App() {
       createdAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
       details: {},
       assessedValueUsd: calculatedValue,
-      adminComment: isFarsi 
+      adminComment: isFarsi
         ? `کارشناسی خودکار بر اساس ضرایب روز صادر گردید. اعتبار این سند از تاریخ صدور ۳۰ روز می‌باشد.`
         : `Auto-appraisal generated based on active multipliers. Document is valid for 30 days.`,
       messages: [
@@ -291,16 +339,16 @@ export default function App() {
           text: isFarsi
             ? `گواهی ارزیابی آنلاین شما با شناسه منحصر به فرد با موفقیت صادر شد. ارزش برآورده شده ${calculatedValue} دلار می‌باشد.`
             : `Your online appraisal certificate has been issued. Estimated valuation is $${calculatedValue}.`,
-          createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        }
-      ]
+          createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        },
+      ],
     };
 
     try {
       await fetch('/api/tickets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ticket: newTicket })
+        body: JSON.stringify({ ticket: newTicket }),
       });
       fetchTickets();
     } catch (e) {
@@ -332,19 +380,21 @@ export default function App() {
         {
           id: `m-${Math.random()}`,
           sender: 'user',
-          text: payload.addMessage || (isFarsi 
-            ? `من اسکرین‌شات و اطلاعات اکانت ${payload.game} خود را برای کارشناسی دستی ارسال کردم.`
-            : `I have submitted my ${payload.game} account screenshot and stats for expert manual review.`),
-          createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        }
-      ]
+          text:
+            payload.addMessage ||
+            (isFarsi
+              ? `من اسکرین‌شات و اطلاعات اکانت ${payload.game} خود را برای کارشناسی دستی ارسال کردم.`
+              : `I have submitted my ${payload.game} account screenshot and stats for expert manual review.`),
+          createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        },
+      ],
     };
 
     try {
       await fetch('/api/tickets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ticket: newTicket })
+        body: JSON.stringify({ ticket: newTicket }),
       });
       fetchTickets();
     } catch (e) {
@@ -369,10 +419,10 @@ export default function App() {
         epicPlayers: payload.epicPlayers,
         legendPlayers: payload.legendPlayers,
         gpPoints: payload.gpPoints,
-        coins: payload.coins
+        coins: payload.coins,
       },
       screenshotBase64: payload.screenshotBase64,
-      addMessage: payload.addMessage
+      addMessage: payload.addMessage,
     });
   };
 
@@ -400,12 +450,15 @@ export default function App() {
             platform: payload.platform,
             platformId: payload.platformId,
             dealAmount: payload.dealAmount,
-            dealDetails: payload.dealDetails
-          }
-        })
+            dealDetails: payload.dealDetails,
+          },
+        }),
       });
       const caseData = await caseRes.json();
-      const caseId = caseData.success && caseData.case ? caseData.case.id : `IRA-2026-${Math.floor(Math.random() * 900000 + 100000)}`;
+      const caseId =
+        caseData.success && caseData.case
+          ? caseData.case.id
+          : `IRA-2026-${Math.floor(Math.random() * 900000 + 100000)}`;
 
       // 2. Create the compatible ticket with caseId included
       const newTicket: any = {
@@ -420,7 +473,7 @@ export default function App() {
           platform: payload.platform,
           platformId: payload.platformId,
           dealAmount: payload.dealAmount,
-          caseId: caseId
+          caseId: caseId,
         },
         messages: [
           {
@@ -429,15 +482,15 @@ export default function App() {
             text: isFarsi
               ? `درخواست خدمات واسطه آنلاین ثبت شد.\nشماره پرونده واسطه‌گری: ${caseId}\nپلتفرم: ${payload.platform} (آیدی: @${payload.platformId.replace('@', '')})\nشماره تماس: ${payload.phoneNumber}\nمبلغ معامله: ${payload.dealAmount || 'نامشخص'}\nجزئیات: ${payload.dealDetails}`
               : `Escrow request registered.\nCase ID: ${caseId}\nPlatform: ${payload.platform} (ID: @${payload.platformId.replace('@', '')}).\nPhone: ${payload.phoneNumber}\nAmount: ${payload.dealAmount || 'N/A'}\nDetails: ${payload.dealDetails}`,
-            createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-          }
-        ]
+            createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          },
+        ],
       };
 
       await fetch('/api/tickets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ticket: newTicket })
+        body: JSON.stringify({ ticket: newTicket }),
       });
       fetchTickets();
     } catch (e) {
@@ -469,7 +522,7 @@ export default function App() {
         platform: payload.platform,
         platformId: payload.platformId,
         preferredTime: payload.preferredTime,
-        targetGame: payload.game
+        targetGame: payload.game,
       },
       messages: [
         {
@@ -478,16 +531,16 @@ export default function App() {
           text: isFarsi
             ? `درخواست نوبت معامله بازی ${payload.game} از طریق چت‌بات ثبت شد.\nپلتفرم هماهنگی: ${payload.platform} (آیدی: @${payload.platformId.replace('@', '')})\nشماره تماس: ${payload.phoneNumber}\nزمان پیشنهادی: ${payload.preferredTime}\nیادداشت: ${payload.additionalNotes || 'بدون یادداشت'} \nربات تلگرام و روبیکا: @iranacant_bot\nپشتیبانی تلگرام و روبیکا: @iranacant`
             : `Trade appointment for ${payload.game} registered via chatbot.\nCoordination platform: ${payload.platform} (ID: @${payload.platformId.replace('@', '')})\nPhone: ${payload.phoneNumber}\nPreferred Slot: ${payload.preferredTime}\nNotes: ${payload.additionalNotes || 'None'} \nTelegram and Rubika bot: @iranacant_bot\nTelegram and Rubika support: @iranacant`,
-          createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        }
-      ]
+          createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        },
+      ],
     };
 
     try {
       await fetch('/api/tickets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ticket: newTicket })
+        body: JSON.stringify({ ticket: newTicket }),
       });
       fetchTickets();
     } catch (e) {
@@ -513,16 +566,16 @@ export default function App() {
           id: `m-${Math.random()}`,
           sender: 'user',
           text,
-          createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        }
-      ]
+          createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        },
+      ],
     };
 
     try {
       await fetch('/api/tickets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ticket: newTicket })
+        body: JSON.stringify({ ticket: newTicket }),
       });
       fetchTickets();
     } catch (e) {
@@ -536,7 +589,7 @@ export default function App() {
       const res = await fetch(`/api/tickets/${ticketId}/message`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text, sender })
+        body: JSON.stringify({ text, sender }),
       });
       if (res.ok) {
         fetchTickets();
@@ -555,13 +608,13 @@ export default function App() {
                   id: `m-${Math.random()}`,
                   sender,
                   text,
-                  createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                }
-              ]
+                  createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                },
+              ],
             };
           }
           return t;
-        })
+        }),
       );
     }
   };
@@ -570,13 +623,13 @@ export default function App() {
     ticketId: string,
     status: 'Open' | 'Pending_Review' | 'Reviewed' | 'Closed',
     assessedValueUsd?: number,
-    adminComment?: string
+    adminComment?: string,
   ) => {
     try {
       const res = await fetch(`/api/tickets/${ticketId}/status`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status, assessedValueUsd, adminComment })
+        body: JSON.stringify({ status, assessedValueUsd, adminComment }),
       });
       if (res.ok) {
         fetchTickets();
@@ -591,11 +644,11 @@ export default function App() {
               ...t,
               status,
               ...(assessedValueUsd !== undefined ? { assessedValueUsd } : {}),
-              ...(adminComment !== undefined ? { adminComment } : {})
+              ...(adminComment !== undefined ? { adminComment } : {}),
             };
           }
           return t;
-        })
+        }),
       );
     }
   };
@@ -605,7 +658,7 @@ export default function App() {
       const res = await fetch('/api/formulas', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ formulas: newFormulas })
+        body: JSON.stringify({ formulas: newFormulas }),
       });
       if (res.ok) {
         setFormulas(newFormulas);
@@ -616,55 +669,111 @@ export default function App() {
     }
   };
 
+  // Keep every hook above the admin early return, so the hook order never changes
+  // when switching between the public site and the admin panel.
+  useEffect(() => {
+    const titles: Record<string, string> = {
+      home: 'ایران اکانت | قیمت اکانت و واسطه معامله',
+      valuation: 'قیمت اکانت | ایران اکانت',
+      escrow: 'واسطه معامله | ایران اکانت',
+      chatbot: 'وقت هماهنگی | ایران اکانت',
+      ai: 'هوش مصنوعی | ایران اکانت',
+      support: 'پشتیبانی | ایران اکانت',
+      status: 'وضعیت سایت | ایران اکانت',
+      rules: 'قوانین معاملات | ایران اکانت',
+      profile: 'حساب من | ایران اکانت',
+      notifications: 'اعلان‌ها | ایران اکانت',
+    };
+    document.title = isAdminRoute
+      ? isFarsi
+        ? 'ایران اکانت | پنل مدیریت'
+        : 'Iran Account | Admin Panel'
+      : titles[currentTab] || 'ایران اکانت';
+    if (!activeCaseId && !isAdminRoute) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentTab, isAdminRoute, isFarsi]);
+
+  useEffect(() => {
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const el = document.documentElement;
+        const max = el.scrollHeight - window.innerHeight;
+        setScrollProgress(max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0);
+      });
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  // The support chat page has its own composer; hide the floating buttons there so they do not cover it.
+  const [chatTabOpen, setChatTabOpen] = useState(false);
+  const handleChatTabChange = useCallback((open: boolean) => setChatTabOpen(open), []);
+  const hideFloatingButtons = currentTab === 'ai' || (currentTab === 'profile' && chatTabOpen);
+
   if (isAdminRoute) {
     const isAdmin = userEmail && isAdminRole(userRole);
     if (!isAdmin) {
       return (
         <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center items-center p-4">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-purple-900/10 via-slate-950 to-slate-950 pointer-events-none" />
-          
-          <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-6 relative z-10 shadow-2xl text-right animate-fade-in" dir="rtl">
+
+          <div
+            className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-6 relative z-10 shadow-2xl text-right animate-fade-in"
+            dir="rtl"
+          >
             <div className="text-center mb-6">
-              <span className="h-12 w-12 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center mx-auto text-xl mb-3">
-                🔒
-              </span>
+              <span className="h-12 w-12 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center mx-auto text-xl mb-3"></span>
               <h2 className="text-sm font-black text-white">درگاه ورود اختصاصی مدیران و کارشناسان</h2>
               <p className="text-[10px] text-slate-400 mt-1">سامانه متمرکز نظارتی ایران اکانت | ایران کالیبر</p>
             </div>
 
             {loginError && (
-              <p className="p-3 bg-red-500/15 border border-red-500/20 text-red-400 rounded-xl text-3xs font-semibold mb-4">{loginError}</p>
+              <p className="p-3 bg-red-500/15 border border-red-500/20 text-red-400 rounded-xl text-3xs font-semibold mb-4">
+                {loginError}
+              </p>
             )}
 
-            <form onSubmit={async (e) => {
-              e.preventDefault();
-              setLoginError('');
-              try {
-                const res = await fetch('/api/auth/login', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ email: loginEmail, password: loginPassword })
-                });
-                const data = await res.json();
-                if (!res.ok) {
-                  setLoginError(data.error || 'دسترسی نامعتبر است.');
-                  return;
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setLoginError('');
+                try {
+                  const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: loginEmail, password: loginPassword }),
+                  });
+                  const data = await res.json();
+                  if (!res.ok) {
+                    setLoginError(data.error || 'دسترسی نامعتبر است.');
+                    return;
+                  }
+                  const isAdmin = isAdminRole(data.role);
+                  if (!isAdmin) {
+                    setLoginError('کد دسترسی شما مجاز به ورود به هسته مدیریت سامانه نیست.');
+                    return;
+                  }
+                  setUserEmail(data.email);
+                  setUserRole(data.role || 'ADMIN');
+                  localStorage.setItem('userEmail', data.email);
+                  localStorage.setItem('userRole', data.role || 'ADMIN');
+                  setLoginEmail('');
+                  setLoginPassword('');
+                } catch (err) {
+                  setLoginError('ارتباط با سرور برقرار نشد.');
                 }
-                const isAdmin = isAdminRole(data.role);
-                if (!isAdmin) {
-                  setLoginError('کد دسترسی شما مجاز به ورود به هسته مدیریت سامانه نیست.');
-                  return;
-                }
-                setUserEmail(data.email);
-                setUserRole(data.role || 'ADMIN');
-                localStorage.setItem('userEmail', data.email);
-                localStorage.setItem('userRole', data.role || 'ADMIN');
-                setLoginEmail('');
-                setLoginPassword('');
-              } catch (err) {
-                setLoginError('ارتباط با سرور برقرار نشد.');
-              }
-            }} className="space-y-4">
+              }}
+              className="space-y-4"
+            >
               <div>
                 <label className="text-3xs font-bold text-slate-400 mb-1.5 block">ایمیل سازمانی (Email):</label>
                 <input
@@ -696,6 +805,7 @@ export default function App() {
                 className="w-full bg-purple-600 hover:bg-purple-500 text-white rounded-xl py-3 text-xs font-black transition cursor-pointer"
                 style={{ minHeight: '44px' }}
               >
+                {' '}
                 تایید هویت و ورود به هسته سیستم
               </button>
             </form>
@@ -721,19 +831,26 @@ export default function App() {
       );
     }
 
-    return (
-      <AdminPanel
-        userEmail={userEmail}
-        isFarsi={isFarsi}
-        onLogout={handleLogout}
-        isDarkMode={isDarkMode}
-      />
-    );
+    return <AdminPanel userEmail={userEmail} isFarsi={isFarsi} onLogout={handleLogout} isDarkMode={isDarkMode} />;
   }
 
   return (
-    <div className={`min-h-screen bg-[#f8fafc] pb-24 text-slate-900 dark:bg-[#10161C] dark:text-slate-100 font-sans relative overflow-hidden lg:pb-0 ${isDarkMode ? 'dark' : ''} ${isFarsi ? 'rtl' : 'ltr'}`}>
-      
+    <div
+      className={`retro-page min-h-screen bg-[#f8fafc] pb-24 text-slate-900 dark:bg-[#10161C] dark:text-slate-100 font-sans relative overflow-hidden lg:pb-0 ${isDarkMode ? 'dark' : ''} ${isFarsi ? 'rtl' : 'ltr'}`}
+    >
+      <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-[70] h-[3px]">
+        <div
+          className="h-full bg-gradient-to-r from-fuchsia-500 via-indigo-500 to-cyan-400 transition-[width] duration-150 ease-out"
+          style={{ width: `${scrollProgress}%` }}
+        />
+      </div>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[80] focus:rounded-xl focus:bg-white focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-indigo-700 focus:shadow-lg dark:focus:bg-slate-900 dark:focus:text-white"
+      >
+        {isFarsi ? 'رفتن به محتوای اصلی' : 'Skip to main content'}
+      </a>
+
       {currentTab !== 'home' && (
         <>
           <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-600/10 blur-[120px] pointer-events-none animate-pulse" />
@@ -750,6 +867,8 @@ export default function App() {
         setIsFarsi={setIsFarsi}
         isDarkMode={isDarkMode}
         setIsDarkMode={setIsDarkMode}
+        designStyle={designStyle}
+        setDesignStyle={setDesignStyle}
         userEmail={userEmail}
         onLogout={handleLogout}
         onOpenLogin={() => {
@@ -765,8 +884,7 @@ export default function App() {
       />
 
       {/* Main Viewport */}
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 relative z-10">
-        
+      <main id="main-content" className="mx-auto max-w-7xl px-3 py-5 sm:px-6 sm:py-8 relative z-10">
         {activeCaseId ? (
           <EscrowCaseView
             caseId={activeCaseId}
@@ -781,6 +899,7 @@ export default function App() {
             {currentTab === 'home' && (
               <Home
                 isFarsi={isFarsi}
+                designStyle={designStyle}
                 setCurrentTab={setCurrentTab}
                 usdToTomanRate={usdToTomanRate}
                 userEmail={userEmail}
@@ -801,126 +920,334 @@ export default function App() {
               />
             )}
 
-            {currentTab === 'escrow' && (
-              <Escrow
-                isFarsi={isFarsi}
-                onAddEscrowTicket={handleAddEscrowTicket}
-              />
-            )}
+            {currentTab === 'escrow' && <Escrow isFarsi={isFarsi} onAddEscrowTicket={handleAddEscrowTicket} />}
 
             {currentTab === 'chatbot' && (
-              <Chatbot
+              <Chatbot isFarsi={isFarsi} onAddAppointmentTicket={handleAddAppointmentTicket} />
+            )}
+
+            {currentTab === 'ai' && (
+              <AiAssistant
                 isFarsi={isFarsi}
-                onAddAppointmentTicket={handleAddAppointmentTicket}
+                usdToTomanRate={usdToTomanRate}
+                onNavigate={(tab) => {
+                  setCurrentTab(tab);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
               />
             )}
 
             {currentTab === 'support' && (
-              <SupportTickets
+              <SupportTickets isFarsi={isFarsi} onAddContactTicket={handleAddContactTicket} />
+            )}
+
+            {currentTab === 'rules' && (
+              <RulesPage
                 isFarsi={isFarsi}
-                onAddContactTicket={handleAddContactTicket}
+                onNavigate={(tab) => {
+                  setCurrentTab(tab);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
               />
             )}
 
-            {currentTab === 'status' && (
-              <StatusPage isFarsi={isFarsi} />
-            )}
+            {currentTab === 'status' && <StatusPage isFarsi={isFarsi} />}
 
-            {(currentTab === 'profile' || currentTab === 'notifications' || currentTab === 'dashboard') && userEmail && (
-              <UserProfile
-                userEmail={userEmail}
-                isFarsi={isFarsi}
-                onLogout={handleLogout}
-                isDarkMode={isDarkMode}
-                setIsDarkMode={setIsDarkMode}
-                isFarsiGlobal={isFarsi}
-                setIsFarsiGlobal={setIsFarsi}
-                onClose={() => setCurrentTab('home')}
-              />
-            )}
+            {(currentTab === 'profile' || currentTab === 'notifications' || currentTab === 'dashboard') &&
+              userEmail && (
+                <UserProfile
+                  userEmail={userEmail}
+                  isFarsi={isFarsi}
+                  onLogout={handleLogout}
+                  isDarkMode={isDarkMode}
+                  setIsDarkMode={setIsDarkMode}
+                  isFarsiGlobal={isFarsi}
+                  setIsFarsiGlobal={setIsFarsi}
+                  onClose={() => setCurrentTab('home')}
+                  onChatTabChange={handleChatTabChange}
+                />
+              )}
           </>
         )}
-
       </main>
 
-      <footer dir={isFarsi ? 'rtl' : 'ltr'} className="mt-16 border-t border-slate-200 bg-white py-10 dark:border-slate-800 dark:bg-slate-950">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <p className="text-sm font-black text-slate-950 dark:text-white">
-              {isFarsi ? 'ایران اکانت' : 'Iran Account'}
+      {/* Floating quick support (hidden on the AI page and on the support chat tab: they have their own chat) */}
+      {!hideFloatingButtons && (
+        <button
+          type="button"
+          onClick={() => {
+            setCurrentTab('support');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          className="floating-support retro-btn fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center gap-2 rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-cyan-500 text-white shadow-xl shadow-indigo-700/30 transition hover:scale-105 lg:bottom-6 lg:right-6"
+          aria-label={isFarsi ? 'پشتیبانی سریع' : 'Quick support'}
+          title={isFarsi ? 'پشتیبانی سریع' : 'Quick support'}
+        >
+          <MessageCircle className="h-6 w-6 shrink-0" />
+          <span className="floating-support-label hidden text-xs font-black">
+            {isFarsi ? 'چت پشتیبانی' : 'Support chat'}
+          </span>
+          <span className="pointer-events-none absolute -left-1 -top-1 flex h-3 w-3">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-300 opacity-75" />
+            <span className="relative inline-flex h-3 w-3 rounded-full bg-cyan-300" />
+          </span>
+        </button>
+      )}
+
+      {/* Back to top, shows after the first scroll */}
+      {scrollProgress > 10 && !hideFloatingButtons && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          className="back-to-top retro-btn fixed bottom-24 left-4 z-40 flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200/80 bg-white/90 text-slate-700 shadow-lg shadow-slate-900/10 backdrop-blur transition hover:-translate-y-0.5 hover:border-indigo-200 hover:text-indigo-700 dark:border-white/10 dark:bg-slate-900/90 dark:text-slate-100 dark:hover:border-indigo-400/30 dark:hover:text-white lg:bottom-6 lg:left-6"
+          aria-label={isFarsi ? 'برگشت به بالا' : 'Back to top'}
+          title={isFarsi ? 'برگشت به بالا' : 'Back to top'}
+        >
+          <ArrowUp className="h-5 w-5" />
+        </button>
+      )}
+
+      <footer
+        dir={isFarsi ? 'rtl' : 'ltr'}
+        className="relative z-10 mt-20 overflow-hidden border-t border-white/10 bg-gradient-to-b from-slate-950 via-[#0b1020] to-slate-950 text-slate-300"
+      >
+        <div className="h-1.5 w-full retro-stripes" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 left-1/4 h-64 w-64 rounded-full bg-indigo-600/20 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 right-1/4 h-64 w-64 rounded-full bg-fuchsia-600/15 blur-3xl"
+        />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 retro-scanlines-light opacity-50" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-6 top-10 h-36 w-36 retro-dots opacity-20 [mask-image:linear-gradient(to_bottom_left,black,transparent)]"
+        />
+        <div className="relative mx-auto max-w-7xl px-4 pt-10 sm:px-6 sm:pt-14">
+          <div className="grid grid-cols-1 gap-9 min-[420px]:grid-cols-2 sm:gap-10 lg:grid-cols-[1.3fr_0.8fr_1fr_0.9fr]">
+            <div className="min-[420px]:col-span-2 lg:col-span-1">
+              <div className="inline-flex rounded-2xl bg-white p-2.5 shadow-lg shadow-indigo-950/40">
+                <img
+                  src={`${import.meta.env.BASE_URL}logo.png`}
+                  alt={isFarsi ? 'ایران اکانت' : 'Iran Account'}
+                  className="h-14 w-auto object-contain sm:h-16"
+                />
+              </div>
+              <p className="mt-4 max-w-sm text-sm leading-8 text-slate-400">
+                {isFarsi
+                  ? 'قیمت اکانت بازی را درمی‌آوریم و اگر بخواهید، وسط معامله می‌ایستیم.'
+                  : 'We price game accounts, and we’ll stand in the middle of a deal if you want.'}
+              </p>
+              <div className="mt-5 flex flex-wrap gap-2">
+                <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-bold text-slate-300">
+                  @iranacant
+                </span>
+                <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-bold text-slate-300">
+                  @iranacant_bot
+                </span>
+              </div>
+            </div>
+            <div>
+              <p className="text-sm font-black text-white">{isFarsi ? 'خدمات' : 'Services'}</p>
+              <span className="retro-stripes mt-3 block h-1 w-10 rounded-none" />
+              <div className="mt-4 flex flex-col items-start gap-3 text-xs text-slate-400">
+                <button
+                  type="button"
+                  onClick={() => setCurrentTab('valuation')}
+                  className="inline-flex items-center gap-2 transition hover:text-white"
+                >
+                  <span className="h-1 w-1 rounded-full bg-indigo-400" />
+                  {isFarsi ? 'قیمت اکانت' : 'Account price'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCurrentTab('escrow')}
+                  className="inline-flex items-center gap-2 transition hover:text-white"
+                >
+                  <span className="h-1 w-1 rounded-full bg-indigo-400" />
+                  {isFarsi ? 'واسطه' : 'Middleman'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCurrentTab('chatbot')}
+                  className="inline-flex items-center gap-2 transition hover:text-white"
+                >
+                  <span className="h-1 w-1 rounded-full bg-indigo-400" />
+                  {isFarsi ? 'وقت هماهنگی' : 'Pick a time'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCurrentTab('ai')}
+                  className="inline-flex items-center gap-2 transition hover:text-white"
+                >
+                  <span className="h-1 w-1 rounded-full bg-indigo-400" />
+                  {isFarsi ? 'هوش مصنوعی' : 'AI assistant'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCurrentTab('status')}
+                  className="inline-flex items-center gap-2 transition hover:text-white"
+                >
+                  <span className="h-1 w-1 rounded-full bg-indigo-400" />
+                  {isFarsi ? 'وضعیت سایت' : 'Site status'}
+                </button>
+              </div>
+            </div>
+            <div>
+              <p className="text-sm font-black text-white">{isFarsi ? 'ارتباط' : 'Contact'}</p>
+              <span className="retro-stripes mt-3 block h-1 w-10 rounded-none" />
+              <div className="mt-4 space-y-2.5 text-xs leading-6 text-slate-400">
+                <p>{isFarsi ? 'تهران، پارک فناوری پردیس' : 'Tehran, Pardis Technology Park'}</p>
+                <a className="block transition hover:text-white" href="mailto:support@iranaccount.ir">
+                  support@iranaccount.ir
+                </a>
+                <p>
+                  {isFarsi ? 'پشتیبانی تلگرام:' : 'Telegram support:'}{' '}
+                  <span className="text-slate-200">@iranacant</span>
+                </p>
+                <p>
+                  {isFarsi ? 'ربات تلگرام:' : 'Telegram bot:'} <span className="text-slate-200">@iranacant_bot</span>
+                </p>
+                <p>
+                  {isFarsi ? 'ربات روبیکا:' : 'Rubika bot:'} <span className="text-slate-200">@iranacant_bot</span>
+                </p>
+                <p>
+                  {isFarsi ? 'پشتیبانی روبیکا:' : 'Rubika support:'} <span className="text-slate-200">@iranacant</span>
+                </p>
+              </div>
+            </div>
+            <div>
+              <p className="text-sm font-black text-white">{isFarsi ? 'حرف حساب' : 'The fine print'}</p>
+              <span className="retro-stripes mt-3 block h-1 w-10 rounded-none" />
+              <div className="mt-4 flex flex-col items-start gap-3 text-xs leading-6 text-slate-400">
+                <button
+                  type="button"
+                  onClick={() => setCurrentTab('rules')}
+                  className="inline-flex items-center gap-2 transition hover:text-white"
+                >
+                  <span className="h-1 w-1 rounded-full bg-indigo-400" />
+                  {isFarsi ? 'قانون قیمت‌گذاری' : 'How we price'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCurrentTab('rules')}
+                  className="inline-flex items-center gap-2 transition hover:text-white"
+                >
+                  <span className="h-1 w-1 rounded-full bg-indigo-400" />
+                  {isFarsi ? 'اطلاعات اکانت پیش ما' : 'What we keep about an account'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCurrentTab('rules')}
+                  className="inline-flex items-center gap-2 transition hover:text-white"
+                >
+                  <span className="h-1 w-1 rounded-full bg-indigo-400" />
+                  {isFarsi ? 'مدرک جعلی قبول نیست' : 'Fake proof isn’t accepted'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCurrentTab('support')}
+                  className="inline-flex items-center gap-2 font-bold text-indigo-300 transition hover:text-white"
+                >
+                  <span className="h-1 w-1 rounded-full bg-indigo-400" />
+                  {isFarsi ? 'تماس با ما' : 'Contact us'}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-8 flex flex-col gap-4 rounded-3xl border border-white/10 bg-white/5 px-4 py-4 sm:mt-10 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-5">
+            <p className="text-center text-xs font-black text-white sm:text-start">
+              {isFarsi ? 'نمادهای اعتماد و پرداخت' : 'Trust and payment badges'}
             </p>
-            <p className="mt-2 text-xs leading-6 text-slate-500 dark:text-slate-400">
+            <div className="flex flex-wrap items-center justify-center gap-2.5 sm:justify-start sm:gap-3">
+              <a
+                href="https://blupay.me"
+                target="_blank"
+                rel="noreferrer"
+                className="flex h-14 items-center rounded-2xl bg-white px-2.5 shadow-lg shadow-indigo-950/30 transition hover:-translate-y-0.5 hover:ring-2 hover:ring-indigo-400/50 sm:h-16 sm:px-3"
+                title="BluPay"
+              >
+                <img src={`${import.meta.env.BASE_URL}badges/blupay.png`} alt="BluPay" className="h-9 w-auto sm:h-10" />
+              </a>
+              <a
+                href="https://enamad.ir"
+                target="_blank"
+                rel="noreferrer"
+                className="flex h-14 items-center rounded-2xl bg-white px-2.5 shadow-lg shadow-indigo-950/30 transition hover:-translate-y-0.5 hover:ring-2 hover:ring-indigo-400/50 sm:h-16 sm:px-3"
+                title="eNAMAD"
+              >
+                <img
+                  src={`${import.meta.env.BASE_URL}badges/enamad.png`}
+                  alt="نماد اعتماد الکترونیکی"
+                  className="h-11 w-auto sm:h-14"
+                />
+              </a>
+              <a
+                href="https://samandehi.ir"
+                target="_blank"
+                rel="noreferrer"
+                className="flex h-14 items-center rounded-2xl bg-white px-2.5 shadow-lg shadow-indigo-950/30 transition hover:-translate-y-0.5 hover:ring-2 hover:ring-indigo-400/50 sm:h-16 sm:px-3"
+                title="ساماندهی"
+              >
+                <img
+                  src={`${import.meta.env.BASE_URL}badges/samandehi.png`}
+                  alt="نماد ساماندهی"
+                  className="h-11 w-auto sm:h-14"
+                />
+              </a>
+            </div>
+          </div>
+
+          <div className="mt-6 flex flex-col items-center justify-between gap-2.5 border-t border-white/10 py-5 text-center text-xs text-slate-500 sm:flex-row sm:py-6 sm:text-start">
+            <p>
               {isFarsi
-                ? 'قیمت اکانت بازی را درمی‌آوریم و اگر بخواهید، وسط معامله می‌ایستیم.'
-                : 'We price game accounts, and we’ll stand in the middle of a deal if you want.'}
+                ? '© ۲۰۲۶ ایران اکانت (ایران کالیبر). تمامی حقوق محفوظ است.'
+                : '© 2026 Iran Account (Iran Caliber). All rights reserved.'}
             </p>
-          </div>
-          <div>
-            <p className="text-xs font-bold text-slate-900 dark:text-white">{isFarsi ? 'خدمات' : 'Services'}</p>
-            <div className="mt-3 flex flex-col items-start gap-2 text-xs text-slate-500">
-              <button type="button" onClick={() => setCurrentTab('valuation')} className="hover:text-slate-900 dark:hover:text-white">{isFarsi ? 'قیمت اکانت' : 'Account price'}</button>
-              <button type="button" onClick={() => setCurrentTab('escrow')} className="hover:text-slate-900 dark:hover:text-white">{isFarsi ? 'واسطه' : 'Middleman'}</button>
-              <button type="button" onClick={() => setCurrentTab('chatbot')} className="hover:text-slate-900 dark:hover:text-white">{isFarsi ? 'وقت هماهنگی' : 'Pick a time'}</button>
-              <button type="button" onClick={() => setCurrentTab('status')} className="hover:text-slate-900 dark:hover:text-white">{isFarsi ? 'وضعیت سایت' : 'Site status'}</button>
-            </div>
-          </div>
-          <div>
-            <p className="text-xs font-bold text-slate-900 dark:text-white">{isFarsi ? 'ارتباط' : 'Contact'}</p>
-            <div className="mt-3 space-y-2 text-xs leading-6 text-slate-500">
-              <p>{isFarsi ? 'تهران، پارک فناوری پردیس' : 'Tehran, Pardis Technology Park'}</p>
-              <a className="block hover:text-slate-900 dark:hover:text-white" href="mailto:support@iranaccount.ir">support@iranaccount.ir</a>
-              <p>{isFarsi ? 'پشتیبانی تلگرام:' : 'Telegram support:'} @iranacant</p>
-              <p>{isFarsi ? 'ربات تلگرام:' : 'Telegram bot:'} @iranacant_bot</p>
-              <p>{isFarsi ? 'ربات روبیکا:' : 'Rubika bot:'} @iranacant_bot</p>
-              <p>{isFarsi ? 'پشتیبانی روبیکا:' : 'Rubika support:'} @iranacant</p>
-            </div>
-          </div>
-          <div>
-            <p className="text-xs font-bold text-slate-900 dark:text-white">{isFarsi ? 'حرف حساب' : 'The fine print'}</p>
-            <div className="mt-3 flex flex-col items-start gap-2 text-xs leading-6 text-slate-500">
-              <span>{isFarsi ? 'قانون قیمت‌گذاری' : 'How we price'}</span>
-              <span>{isFarsi ? 'اطلاعات اکانت پیش ما' : 'What we keep about an account'}</span>
-              <span>{isFarsi ? 'مدرک جعلی قبول نیست' : 'Fake proof isn’t accepted'}</span>
-              <button type="button" onClick={() => setCurrentTab('support')} className="hover:text-slate-900 dark:hover:text-white">{isFarsi ? 'تماس با ما' : 'Contact us'}</button>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                className="retro-btn inline-flex min-h-9 items-center gap-1.5 rounded-xl border-white/20 bg-white/5 px-3 text-[11px] font-bold text-slate-300 transition hover:bg-white/10 hover:text-white"
+              >
+                <ArrowUp className="h-3.5 w-3.5" />
+                {isFarsi ? 'برگشت به بالا' : 'Back to top'}
+              </button>
+              <p className="font-black text-slate-400">{isFarsi ? 'ایران اکانت' : 'Iran Account'}</p>
             </div>
           </div>
         </div>
-        <div className="mx-auto mt-8 max-w-7xl px-4 sm:px-6">
-          <p className="text-xs font-bold text-slate-900 dark:text-white">{isFarsi ? 'نمادهای اعتماد و پرداخت' : 'Trust and payment badges'}</p>
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <a href="https://blupay.me" target="_blank" rel="noreferrer" className="flex h-16 items-center rounded-xl bg-white px-3 shadow-sm" title="BluPay">
-              <img src={`${import.meta.env.BASE_URL}badges/blupay.png`} alt="BluPay" className="h-10 w-auto" />
-            </a>
-            <a href="https://enamad.ir" target="_blank" rel="noreferrer" className="flex h-16 items-center rounded-xl bg-white px-3 shadow-sm" title="eNAMAD">
-              <img src={`${import.meta.env.BASE_URL}badges/enamad.png`} alt="نماد اعتماد الکترونیکی" className="h-14 w-auto" />
-            </a>
-            <a href="https://samandehi.ir" target="_blank" rel="noreferrer" className="flex h-16 items-center rounded-xl bg-white px-3 shadow-sm" title="ساماندهی">
-              <img src={`${import.meta.env.BASE_URL}badges/samandehi.png`} alt="نماد ساماندهی" className="h-14 w-auto" />
-            </a>
-          </div>
-        </div>
-        <p className="mx-auto mt-8 max-w-7xl px-4 text-xs text-slate-400 sm:px-6">
-          {isFarsi
-            ? '© ۲۰۲۶ ایران اکانت (ایران کالیبر). تمامی حقوق محفوظ است.'
-            : '© 2026 Iran Account (Iran Caliber). All rights reserved.'}
-        </p>
       </footer>
 
       {/* Login modal dialog */}
       {showLoginModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in">
-          <div className={`glass-panel-heavy rounded-2xl w-full overflow-hidden shadow-[0_0_50px_rgba(139,92,246,0.25)] relative text-right ${isRegisterMode ? 'max-w-xs p-4' : 'max-w-md p-6'}`}>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={isFarsi ? 'ورود یا ساخت حساب' : 'Log in or create an account'}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-md animate-fade-in"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setShowLoginModal(false);
+          }}
+        >
+          <div
+            dir={isFarsi ? 'rtl' : 'ltr'}
+            className={`glass-panel-heavy rounded-2xl w-full overflow-hidden shadow-[0_0_50px_rgba(139,92,246,0.25)] relative text-start ${isRegisterMode ? 'max-w-xs p-4' : 'max-w-md p-6'}`}
+          >
             <button
+              type="button"
               onClick={() => setShowLoginModal(false)}
-              className="absolute left-4 top-4 text-slate-400 hover:text-white transition p-3 cursor-pointer text-sm"
-              style={{ minWidth: '44px', minHeight: '44px' }}
-              aria-label="Close"
+              className="absolute end-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-xl text-slate-400 transition hover:bg-white/10 hover:text-white"
+              aria-label={isFarsi ? 'بستن' : 'Close'}
             >
-              ✕
+              <X className="h-4 w-4" />
             </button>
 
             {/* Toggle Login / Register */}
-            <div className={`flex border-b border-white/5 ${isRegisterMode ? 'mb-3 mt-1' : 'mb-6 mt-4'}`}>
+            <div className={`flex border-b border-white/5 pe-11 ${isRegisterMode ? 'mb-3 mt-1' : 'mb-6 mt-4'}`}>
               <button
                 type="button"
                 onClick={() => {
@@ -960,13 +1287,9 @@ export default function App() {
                 <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-500/10 text-purple-400 mb-3 border border-purple-500/20 shadow-[0_0_15px_rgba(168,85,247,0.2)]">
                   <Lock className="h-5 w-5" />
                 </div>
-                <h4 className="text-sm font-black text-white">
-                  {isFarsi ? 'وارد شوید' : 'Come on in'}
-                </h4>
+                <h4 className="text-sm font-black text-white">{isFarsi ? 'وارد شوید' : 'Come on in'}</h4>
                 <p className="text-[10px] text-slate-400 mt-1.5 leading-relaxed">
-                  {isFarsi
-                    ? 'برای دیدن قیمت‌ها و درخواست‌هایتان.'
-                    : 'To see your prices and requests.'}
+                  {isFarsi ? 'برای دیدن قیمت‌ها و درخواست‌هایتان.' : 'To see your prices and requests.'}
                 </p>
               </div>
             )}
@@ -975,8 +1298,12 @@ export default function App() {
               <div className="mb-3 flex items-center justify-between">
                 <p className="text-xs font-black text-white">
                   {registerStep === 1
-                    ? (isFarsi ? 'اطلاعات ورود' : 'Account details')
-                    : (isFarsi ? 'رمز و موبایل' : 'Password and mobile')}
+                    ? isFarsi
+                      ? 'اطلاعات ورود'
+                      : 'Account details'
+                    : isFarsi
+                      ? 'رمز و موبایل'
+                      : 'Password and mobile'}
                 </p>
                 <span className="text-[10px] font-bold text-purple-300">
                   {isFarsi ? `مرحله ${registerStep} از ۲` : `Step ${registerStep} of 2`}
@@ -1005,7 +1332,9 @@ export default function App() {
               className={isRegisterMode ? 'space-y-2.5' : 'space-y-4'}
             >
               {loginError && (
-                <p className="p-2 bg-red-500/10 text-red-400 border border-red-500/20 rounded-lg text-[10px] font-semibold">{loginError}</p>
+                <p className="p-2 bg-red-500/10 text-red-400 border border-red-500/20 rounded-lg text-[10px] font-semibold">
+                  {loginError}
+                </p>
               )}
 
               {(!isRegisterMode || registerStep === 1) && (
@@ -1106,33 +1435,39 @@ export default function App() {
                   className="flex-1 glass-btn glass-btn-primary rounded-lg py-2 text-[11px] font-black transition cursor-pointer"
                 >
                   {isRegisterMode
-                    ? (registerStep === 1
-                      ? (isFarsi ? 'ادامه' : 'Continue')
-                      : (isFarsi ? 'ساخت حساب' : 'Create account'))
-                    : (isFarsi ? 'ورود' : 'Log in')}
+                    ? registerStep === 1
+                      ? isFarsi
+                        ? 'ادامه'
+                        : 'Continue'
+                      : isFarsi
+                        ? 'ساخت حساب'
+                        : 'Create account'
+                    : isFarsi
+                      ? 'ورود'
+                      : 'Log in'}
                 </button>
               </div>
             </form>
             {(!isRegisterMode || registerStep === 1) && (
-            <div className={isRegisterMode ? 'mt-3' : 'mt-4'}>
-              <GoogleAuthButton
-                isFarsi={isFarsi}
-                onError={setLoginError}
-                onSuccess={(data) => {
-                  setUserEmail(data.email);
-                  setUserRole(data.role);
-                  localStorage.setItem('userEmail', data.email);
-                  localStorage.setItem('userRole', data.role);
-                  if (isAdminRole(data.role)) {
-                    window.history.pushState(null, '', sitePath('/admin'));
-                    setIsAdminRoute(true);
-                  } else {
-                    setCurrentTab('profile');
-                  }
-                  setShowLoginModal(false);
-                }}
-              />
-            </div>
+              <div className={isRegisterMode ? 'mt-3' : 'mt-4'}>
+                <GoogleAuthButton
+                  isFarsi={isFarsi}
+                  onError={setLoginError}
+                  onSuccess={(data) => {
+                    setUserEmail(data.email);
+                    setUserRole(data.role);
+                    localStorage.setItem('userEmail', data.email);
+                    localStorage.setItem('userRole', data.role);
+                    if (isAdminRole(data.role)) {
+                      window.history.pushState(null, '', sitePath('/admin'));
+                      setIsAdminRoute(true);
+                    } else {
+                      setCurrentTab('profile');
+                    }
+                    setShowLoginModal(false);
+                  }}
+                />
+              </div>
             )}
           </div>
         </div>
@@ -1140,123 +1475,124 @@ export default function App() {
 
       {/* Command Palette Modal (Ctrl + K) */}
       {showCommandPalette && (
-        <div className="fixed inset-0 z-[20000] bg-slate-950/80 backdrop-blur-md flex items-start justify-center pt-[10vh] px-4 animate-fade-in">
-          <div className="glass-panel-heavy rounded-3xl max-w-lg w-full overflow-hidden shadow-[0_0_80px_rgba(139,92,246,0.3)] border border-purple-500/20 p-5 relative text-right">
-            <div className="flex items-center gap-3 border-b border-white/5 pb-3 mb-4">
-              <Search className="h-5 w-5 text-purple-400 shrink-0" />
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={isFarsi ? 'رفتن سریع به بخش‌ها' : 'Quick navigation'}
+          className="fixed inset-0 z-[20000] flex items-start justify-center bg-slate-950/80 px-4 pt-[10vh] backdrop-blur-md animate-fade-in"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setShowCommandPalette(false);
+          }}
+        >
+          <div
+            dir={isFarsi ? 'rtl' : 'ltr'}
+            className="glass-panel-heavy relative w-full max-w-lg overflow-hidden rounded-3xl border border-purple-500/20 p-5 text-start shadow-[0_0_80px_rgba(139,92,246,0.3)]"
+          >
+            <div className="mb-4 flex items-center gap-3 border-b border-white/5 pb-3">
+              <Search className="h-5 w-5 shrink-0 text-purple-400" />
               <input
                 type="text"
                 autoFocus
-                placeholder={isFarsi ? 'کجا می‌خواهید بروید؟ (مثال: کارشناسی، پشتیبانی...)' : 'Where do you want to go? (e.g., valuation, support...)'}
+                placeholder={
+                  isFarsi
+                    ? 'کجا می‌خواهید بروید؟ (مثال: کارشناسی، پشتیبانی...)'
+                    : 'Where do you want to go? (e.g., valuation, support...)'
+                }
                 value={cmdSearch}
                 onChange={(e) => setCmdSearch(e.target.value)}
-                className="w-full bg-transparent text-xs text-white focus:outline-none placeholder-slate-500 text-right"
+                className="w-full bg-transparent text-xs text-white placeholder-slate-500 focus:outline-none"
                 style={{ minHeight: '36px' }}
               />
               <button
+                type="button"
                 onClick={() => setShowCommandPalette(false)}
-                className="text-slate-400 hover:text-white transition text-4xs font-bold font-mono px-2 py-1 rounded bg-white/5 shrink-0"
+                aria-label={isFarsi ? 'بستن' : 'Close'}
+                className="shrink-0 rounded-lg bg-white/5 px-2 py-1 font-mono text-[10px] font-bold text-slate-400 transition hover:bg-white/10 hover:text-white"
               >
                 ESC
               </button>
             </div>
 
-            <div className="space-y-1.5 max-h-64 overflow-y-auto">
-              <p className="text-[9px] font-black text-slate-500 uppercase tracking-wider mb-2">{isFarsi ? 'میانبرهای سریع ناوبری' : 'Quick Navigation Shortcuts'}</p>
-              
+            <div className="max-h-[60vh] space-y-1.5 overflow-y-auto">
+              <p className="mb-2 text-[9px] font-black uppercase tracking-wider text-slate-500">
+                {isFarsi ? 'میانبرهای سریع ناوبری' : 'Quick Navigation Shortcuts'}
+              </p>
+
               {[
-                { id: 'home', label: 'صفحه اصلی (ایران کالیبر)', icon: Compass },
-                { id: 'valuation', label: 'تخمین آنلاین قیمت (سیستم کارشناسی)', icon: FileText },
-                { id: 'escrow', label: 'واسطه‌گری آنلاین اکانت (درخواست ادمین واسط)', icon: ShieldCheck },
-                { id: 'dashboard', label: 'پیگیری، تیکت‌ها و معامله‌های من', icon: Sliders },
-                { id: 'chatbot', label: 'نوبت‌دهی خودکار معاملات', icon: Sparkles },
-                { id: 'status', label: 'وضعیت سلامت سیستم (ماشین مانیتورینگ)', icon: Activity },
+                { id: 'home', fa: 'صفحه اصلی (ایران کالیبر)', en: 'Home', icon: Compass },
+                { id: 'valuation', fa: 'تخمین آنلاین قیمت (سیستم کارشناسی)', en: 'Online price estimate', icon: FileText },
+                { id: 'escrow', fa: 'واسطه‌گری آنلاین اکانت (درخواست ادمین واسط)', en: 'Online middleman request', icon: ShieldCheck },
+                { id: 'dashboard', fa: 'پیگیری، تیکت‌ها و معامله‌های من', en: 'My requests, tickets and deals', icon: Sliders },
+                { id: 'chatbot', fa: 'نوبت‌دهی خودکار معاملات', en: 'Book a trade time', icon: Sparkles },
+                { id: 'ai', fa: 'دستیار هوش مصنوعی (پرسش و پاسخ)', en: 'AI assistant', icon: Bot },
+                { id: 'support', fa: 'پشتیبانی و تماس با ما', en: 'Support and contact', icon: MessageCircle },
+                { id: 'rules', fa: 'قوانین معاملات', en: 'Trade rules', icon: Activity },
+                { id: 'status', fa: 'وضعیت سلامت سیستم (ماشین مانیتورینگ)', en: 'Site status', icon: Activity },
               ]
-                .filter(tab => !cmdSearch || tab.label.toLowerCase().includes(cmdSearch.toLowerCase()))
-                .map(tab => {
+                .map((tab) => ({ ...tab, label: isFarsi ? tab.fa : tab.en }))
+                .filter((tab) => !cmdSearch || tab.label.toLowerCase().includes(cmdSearch.toLowerCase()))
+                .map((tab) => {
                   const Icon = tab.icon;
                   return (
                     <button
                       key={tab.id}
+                      type="button"
                       onClick={() => {
                         setCurrentTab(tab.id);
                         setShowCommandPalette(false);
                         setCmdSearch('');
                       }}
-                      className="w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-black text-slate-300 hover:bg-purple-600/10 hover:text-purple-400 border border-transparent hover:border-purple-500/10 transition text-right"
+                      className="flex w-full items-center justify-between rounded-xl border border-transparent px-3.5 py-2.5 text-start text-xs font-black text-slate-300 transition hover:border-purple-500/10 hover:bg-purple-600/10 hover:text-purple-400"
                       style={{ minHeight: '44px' }}
                     >
                       <div className="flex items-center gap-3">
-                        <Icon className="h-4 w-4 text-slate-400 shrink-0" />
+                        <Icon className="h-4 w-4 shrink-0 text-slate-400" />
                         <span>{tab.label}</span>
                       </div>
-                      <span className="text-[9px] font-mono font-bold text-slate-500">TAB</span>
+                      <span className="font-mono text-[9px] font-bold text-slate-500">TAB</span>
                     </button>
                   );
                 })}
 
-              <p className="text-[9px] font-black text-slate-500 uppercase tracking-wider my-3 block">{isFarsi ? 'تغییر تنظیمات سیستم' : 'System Preferences'}</p>
-              
+              <p className="my-3 block text-[9px] font-black uppercase tracking-wider text-slate-500">
+                {isFarsi ? 'تغییر تنظیمات سیستم' : 'System Preferences'}
+              </p>
+
               <button
+                type="button"
                 onClick={() => {
                   setIsFarsi(!isFarsi);
                   setShowCommandPalette(false);
                 }}
-                className="w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-black text-slate-300 hover:bg-white/5 transition text-right"
+                className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-start text-xs font-black text-slate-300 transition hover:bg-white/5"
                 style={{ minHeight: '44px' }}
               >
                 <div className="flex items-center gap-3">
-                  <Languages className="h-4 w-4 text-slate-400 shrink-0" />
+                  <Languages className="h-4 w-4 shrink-0 text-slate-400" />
                   <span>{isFarsi ? 'تغییر زبان به English' : 'Switch Language to Persian'}</span>
                 </div>
-                <span className="text-[9px] font-mono font-bold text-slate-500">FA/EN</span>
+                <span className="font-mono text-[9px] font-bold text-slate-500">FA/EN</span>
               </button>
 
               <button
+                type="button"
                 onClick={() => {
                   setIsDarkMode(!isDarkMode);
                   setShowCommandPalette(false);
                 }}
-                className="w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-black text-slate-300 hover:bg-white/5 transition text-right"
+                className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-start text-xs font-black text-slate-300 transition hover:bg-white/5"
                 style={{ minHeight: '44px' }}
               >
                 <div className="flex items-center gap-3">
-                  <Laptop className="h-4 w-4 text-slate-400 shrink-0" />
+                  <Laptop className="h-4 w-4 shrink-0 text-slate-400" />
                   <span>{isFarsi ? 'تغییر پوسته تم (تاریک / روشن)' : 'Toggle Dark/Light Theme'}</span>
                 </div>
-                <span className="text-[9px] font-mono font-bold text-slate-500">THEME</span>
+                <span className="font-mono text-[9px] font-bold text-slate-500">THEME</span>
               </button>
             </div>
           </div>
         </div>
       )}
-
-      {/* Mobile Bottom sticky Navigation Bar */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-[90] flex items-center justify-around border-t border-slate-200 bg-white/95 px-2 py-1 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/95">
-        {[
-          { id: 'home', label: 'اصلی', labelEn: 'Home', icon: Compass },
-          { id: 'valuation', label: 'قیمت', labelEn: 'Price', icon: FileText },
-          { id: 'escrow', label: 'واسطه', labelEn: 'Middleman', icon: ShieldCheck },
-          { id: 'dashboard', label: 'پیگیری', labelEn: 'Orders', icon: Sliders },
-        ].map(item => {
-          const Icon = item.icon;
-          const isActive = currentTab === item.id;
-          return (
-            <button
-              key={item.id}
-              onClick={() => setCurrentTab(item.id)}
-              className={`flex flex-1 flex-col items-center justify-center gap-1 px-2 py-1 transition-colors ${
-                isActive ? 'text-indigo-700 dark:text-indigo-300' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
-              }`}
-              style={{ minHeight: '52px' }}
-            >
-              <Icon className="h-4.5 w-4.5" />
-              <span className="text-[9px] font-black tracking-tight">{isFarsi ? item.label : item.labelEn}</span>
-            </button>
-          );
-        })}
-      </div>
-
     </div>
   );
 }

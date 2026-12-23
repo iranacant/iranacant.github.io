@@ -16,7 +16,7 @@ export default function CommandPalette({
   isFarsi,
   setCurrentTab,
   isAdmin,
-  onNavigateAdminSubTab
+  onNavigateAdminSubTab,
 }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -58,7 +58,7 @@ export default function CommandPalette({
       action: () => {
         setCurrentTab('home');
         onClose();
-      }
+      },
     },
     {
       id: 'valuation',
@@ -69,7 +69,7 @@ export default function CommandPalette({
       action: () => {
         setCurrentTab('valuation');
         onClose();
-      }
+      },
     },
     {
       id: 'escrow',
@@ -80,7 +80,7 @@ export default function CommandPalette({
       action: () => {
         setCurrentTab('escrow');
         onClose();
-      }
+      },
     },
     {
       id: 'support',
@@ -91,7 +91,7 @@ export default function CommandPalette({
       action: () => {
         setCurrentTab('support');
         onClose();
-      }
+      },
     },
     {
       id: 'dashboard',
@@ -102,8 +102,8 @@ export default function CommandPalette({
       action: () => {
         setCurrentTab('dashboard');
         onClose();
-      }
-    }
+      },
+    },
   ];
 
   // Admin exclusive shortcuts
@@ -119,7 +119,7 @@ export default function CommandPalette({
           setCurrentTab('dashboard');
           if (onNavigateAdminSubTab) onNavigateAdminSubTab('analytics');
           onClose();
-        }
+        },
       },
       {
         id: 'admin-users',
@@ -131,7 +131,7 @@ export default function CommandPalette({
           setCurrentTab('dashboard');
           if (onNavigateAdminSubTab) onNavigateAdminSubTab('users');
           onClose();
-        }
+        },
       },
       {
         id: 'admin-settings',
@@ -143,7 +143,7 @@ export default function CommandPalette({
           setCurrentTab('dashboard');
           if (onNavigateAdminSubTab) onNavigateAdminSubTab('settings');
           onClose();
-        }
+        },
       },
       {
         id: 'admin-logs',
@@ -155,7 +155,7 @@ export default function CommandPalette({
           setCurrentTab('dashboard');
           if (onNavigateAdminSubTab) onNavigateAdminSubTab('logs');
           onClose();
-        }
+        },
       },
       {
         id: 'admin-database',
@@ -167,13 +167,13 @@ export default function CommandPalette({
           setCurrentTab('dashboard');
           if (onNavigateAdminSubTab) onNavigateAdminSubTab('database');
           onClose();
-        }
-      }
+        },
+      },
     );
   }
 
   // Filter items
-  const filtered = items.filter(item => {
+  const filtered = items.filter((item) => {
     const term = query.toLowerCase();
     return (
       item.label.toLowerCase().includes(term) ||
@@ -185,10 +185,10 @@ export default function CommandPalette({
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      setSelectedIndex(prev => (prev + 1) % Math.max(1, filtered.length));
+      setSelectedIndex((prev) => (prev + 1) % Math.max(1, filtered.length));
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      setSelectedIndex(prev => (prev - 1 + filtered.length) % Math.max(1, filtered.length));
+      setSelectedIndex((prev) => (prev - 1 + filtered.length) % Math.max(1, filtered.length));
     } else if (e.key === 'Enter') {
       e.preventDefault();
       if (filtered[selectedIndex]) {
@@ -212,15 +212,20 @@ export default function CommandPalette({
             ref={inputRef}
             type="text"
             className="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none border-none py-1"
-            placeholder={isFarsi ? 'بنویسید: تنظیمات، کاربر، تیکت، پنل، یا میانبرها...' : 'Type a command, page name or navigation shortcut...'}
+            placeholder={
+              isFarsi
+                ? 'بنویسید: تنظیمات، کاربر، تیکت، پنل، یا میانبرها...'
+                : 'Type a command, page name or navigation shortcut...'
+            }
             value={query}
-            onChange={e => {
+            onChange={(e) => {
               setQuery(e.target.value);
               setSelectedIndex(0);
             }}
             onKeyDown={handleKeyDown}
           />
           <kbd className="hidden sm:inline-flex items-center gap-0.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-400 shrink-0">
+            {' '}
             ESC
           </kbd>
           <button
@@ -240,14 +245,14 @@ export default function CommandPalette({
           ) : (
             <div>
               {/* Group items by category */}
-              {Array.from(new Set(filtered.map(f => f.category))).map(cat => (
+              {Array.from(new Set(filtered.map((f) => f.category))).map((cat) => (
                 <div key={cat} className="mb-2">
                   <div className="px-3 py-1 text-[10px] font-black tracking-wider text-slate-400 dark:text-slate-500 uppercase">
                     {cat}
                   </div>
                   <div className="space-y-0.5">
                     {filtered
-                      .filter(f => f.category === cat)
+                      .filter((f) => f.category === cat)
                       .map((item, idx) => {
                         const globalIdx = filtered.indexOf(item);
                         const isSelected = globalIdx === selectedIndex;
@@ -263,12 +268,12 @@ export default function CommandPalette({
                             }`}
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <Icon className={`h-4 w-4 shrink-0 ${isSelected ? 'text-purple-500' : 'text-slate-400'}`} />
+                              <Icon
+                                className={`h-4 w-4 shrink-0 ${isSelected ? 'text-purple-500' : 'text-slate-400'}`}
+                              />
                               <span className="truncate">{isFarsi ? item.label : item.labelEn}</span>
                             </div>
-                            {isSelected && (
-                              <ArrowRight className={`h-3 w-3 shrink-0 ${isFarsi ? 'rotate-180' : ''}`} />
-                            )}
+                            {isSelected && <ArrowRight className={`h-3 w-3 shrink-0 ${isFarsi ? 'rotate-180' : ''}`} />}
                           </button>
                         );
                       })}
@@ -282,14 +287,16 @@ export default function CommandPalette({
         {/* Keyboard instructions footer */}
         <div className="px-4 py-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 flex justify-between items-center text-[10px] text-slate-400">
           <div className="flex items-center gap-1.5">
-            <kbd className="rounded bg-slate-100 dark:bg-slate-800 px-1 py-0.5 border border-slate-200 dark:border-slate-700 font-mono">↑↓</kbd>
+            <kbd className="rounded bg-slate-100 dark:bg-slate-800 px-1 py-0.5 border border-slate-200 dark:border-slate-700 font-mono">
+              ↑↓
+            </kbd>
             <span>{isFarsi ? 'حرکت' : 'Navigate'}</span>
-            <kbd className="rounded bg-slate-100 dark:bg-slate-800 px-1 py-0.5 border border-slate-200 dark:border-slate-700 font-mono">↵</kbd>
+            <kbd className="rounded bg-slate-100 dark:bg-slate-800 px-1 py-0.5 border border-slate-200 dark:border-slate-700 font-mono">
+              ↵
+            </kbd>
             <span>{isFarsi ? 'انتخاب' : 'Select'}</span>
           </div>
-          <div>
-            {isFarsi ? 'ایران اکانت - فرمان کدهای ادمین' : 'Iran Account - Command Palette'}
-          </div>
+          <div>{isFarsi ? 'ایران اکانت - فرمان کدهای ادمین' : 'Iran Account - Command Palette'}</div>
         </div>
       </div>
     </div>
