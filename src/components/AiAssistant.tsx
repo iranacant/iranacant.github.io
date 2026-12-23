@@ -186,6 +186,7 @@ export default function AiAssistant({ isFarsi, usdToTomanRate, onNavigate }: AiA
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [enabled, setEnabled] = useState<boolean | null>(null);
+  const [serverAvailable, setServerAvailable] = useState<boolean | null>(null);
   const threadRef = useRef<HTMLDivElement | null>(null);
   const failedTextRef = useRef('');
   const abortRef = useRef<AbortController | null>(null);
@@ -206,15 +207,24 @@ export default function AiAssistant({ isFarsi, usdToTomanRate, onNavigate }: AiA
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
-  // Ask the server if the AI key is configured.
+  // Ask the server if the AI key is configured. On GitHub Pages (no server) this request fails.
   useEffect(() => {
     let cancelled = false;
     fetch('/api/ai/status')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!cancelled && data) setEnabled(Boolean(data.enabled));
+      .then((res) => {
+        if (!res.ok) throw new Error('not-ok');
+        return res.json();
       })
-      .catch(() => {});
+      .then((data) => {
+        if (cancelled) return;
+        setServerAvailable(true);
+        setEnabled(Boolean(data?.enabled));
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setServerAvailable(false);
+        setEnabled(false);
+      });
     return () => {
       cancelled = true;
     };
@@ -318,6 +328,47 @@ export default function AiAssistant({ isFarsi, usdToTomanRate, onNavigate }: AiA
 
   const hasUserMessage = messages.some((m) => m.role === 'user');
   const rateLabel = Math.round(usdToTomanRate).toLocaleString(isFarsi ? 'fa-IR' : 'en-US');
+
+  // On the static GitHub Pages copy there is no server, so the AI cannot run. Hide the chat and show a clear message.
+  if (serverAvailable === false) {
+    return (
+      <div className="ai-root mx-auto my-2 w-full max-w-5xl sm:my-4" dir={dir}>
+        <header className="ai-hero">
+          <span aria-hidden="true" className="ai-hero-orb ai-hero-orb--one" />
+          <span aria-hidden="true" className="ai-hero-orb ai-hero-orb--two" />
+          <div className="relative flex flex-wrap items-center gap-2">
+            <span className="ai-hero-chip">
+              <Sparkles className="h-3.5 w-3.5" />
+              {isFarsi ? 'دستیار هوشمند' : 'Smart assistant'}
+            </span>
+            <span className="ai-hero-chip">
+              <span aria-hidden="true" className="ai-status-dot ai-status-dot--off" />
+              {isFarsi ? 'در این نسخه در دسترس نیست' : 'Not available in this copy'}
+            </span>
+          </div>
+          <div className="relative mt-3">
+            <h1 className="ai-hero-title">{isFarsi ? 'هوش مصنوعی ایران اکانت' : 'Iran Account AI'}</h1>
+          </div>
+        </header>
+        <section className="ai-chat" aria-label={isFarsi ? 'هوش مصنوعی در دسترس نیست' : 'AI not available'}>
+          <div className="ai-error" role="status">
+            <span className="flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              {isFarsi
+                ? 'این نسخهٔ سایت روی GitHub Pages منتشر شده و سرور ندارد. بخش هوش مصنوعی فقط در نسخهٔ کامل سایت (با سرور) کار می‌کند.'
+                : 'This copy of the site is published on GitHub Pages and has no server. The AI assistant only works on the full site (with a server).'}
+            </span>
+          </div>
+        </section>
+        <div className="mt-4 flex justify-center">
+          <button type="button" onClick={() => onNavigate('home')} className="ai-back">
+            <ArrowLeft className={`h-4 w-4 ${isFarsi ? '' : 'rotate-180'}`} />
+            {isFarsi ? 'بازگشت به صفحه اصلی' : 'Back to home'}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="ai-root mx-auto my-2 w-full max-w-5xl sm:my-4" dir={dir}>

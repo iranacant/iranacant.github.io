@@ -1173,7 +1173,7 @@ export default function App() {
                 <img src={`${import.meta.env.BASE_URL}badges/blupay.png`} alt="BluPay" className="h-9 w-auto sm:h-10" />
               </a>
               <a
-                href="https://enamad.ir"
+                href="https://enamad-cnwdtv-preview.freebuff.site/"
                 target="_blank"
                 rel="noreferrer"
                 className="flex h-14 items-center rounded-2xl bg-white px-2.5 shadow-lg shadow-indigo-950/30 transition hover:-translate-y-0.5 hover:ring-2 hover:ring-indigo-400/50 sm:h-16 sm:px-3"
