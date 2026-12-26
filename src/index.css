@@ -86,73 +86,151 @@ html.dark .min-h-screen, html.dark #root {
   color: #F1F5F9;
 }
 
-/* Premium Glassmorphism Classes */
+/* Premium Liquid Glass Classes */
+/* Liquid glass = frosted refraction + specular highlights + soft chromatic edge */
 .glass-panel {
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(22px) saturate(175%) brightness(1.04);
+  -webkit-backdrop-filter: blur(22px) saturate(175%) brightness(1.04);
+  background:
+    radial-gradient(120% 95% at 12% -10%, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.12) 32%, rgba(224, 242, 254, 0.16) 56%, rgba(255, 255, 255, 0.24) 82%, rgba(255, 255, 255, 0.4) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.35),
+    inset 0 20px 34px -24px rgba(255, 255, 255, 0.85),
+    inset 0 -20px 34px -26px rgba(139, 92, 246, 0.28),
+    0 24px 55px -28px rgba(79, 70, 229, 0.42);
 }
 .dark .glass-panel {
-  background: rgba(10, 15, 30, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background:
+    radial-gradient(120% 95% at 12% -10%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(135deg, rgba(30, 41, 59, 0.55) 0%, rgba(15, 23, 42, 0.38) 34%, rgba(56, 189, 248, 0.1) 58%, rgba(30, 41, 59, 0.48) 84%, rgba(99, 102, 241, 0.22) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.05),
+    inset 0 20px 34px -24px rgba(148, 163, 255, 0.24),
+    inset 0 -20px 34px -26px rgba(56, 189, 248, 0.18),
+    0 26px 60px -30px rgba(0, 0, 0, 0.8);
 }
 
 .glass-panel-heavy {
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(30px) saturate(190%) brightness(1.06);
+  -webkit-backdrop-filter: blur(30px) saturate(190%) brightness(1.06);
+  background:
+    radial-gradient(120% 95% at 12% -10%, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.2) 30%, rgba(224, 242, 254, 0.22) 56%, rgba(237, 233, 254, 0.3) 82%, rgba(255, 255, 255, 0.55) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.4),
+    inset 0 24px 40px -26px rgba(255, 255, 255, 0.95),
+    inset 0 -24px 40px -28px rgba(139, 92, 246, 0.32),
+    0 30px 70px -30px rgba(79, 70, 229, 0.5),
+    0 0 40px -22px rgba(34, 211, 238, 0.35);
 }
 .dark .glass-panel-heavy {
-  background: rgba(8, 12, 24, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background:
+    radial-gradient(120% 95% at 12% -10%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(135deg, rgba(30, 41, 59, 0.62) 0%, rgba(8, 12, 24, 0.5) 34%, rgba(56, 189, 248, 0.12) 58%, rgba(30, 41, 59, 0.55) 84%, rgba(124, 58, 237, 0.26) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.06),
+    inset 0 24px 40px -26px rgba(148, 163, 255, 0.28),
+    inset 0 -24px 40px -28px rgba(56, 189, 248, 0.22),
+    0 30px 70px -32px rgba(0, 0, 0, 0.85),
+    0 0 46px -24px rgba(99, 102, 241, 0.55);
 }
 
 .glass-card {
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  backdrop-filter: blur(18px) saturate(175%) brightness(1.04);
+  -webkit-backdrop-filter: blur(18px) saturate(175%) brightness(1.04);
+  background:
+    radial-gradient(120% 95% at 12% -10%, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.1) 32%, rgba(224, 242, 254, 0.14) 56%, rgba(255, 255, 255, 0.24) 84%, rgba(255, 255, 255, 0.38) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.3),
+    inset 0 18px 30px -22px rgba(255, 255, 255, 0.8),
+    0 18px 44px -26px rgba(79, 70, 229, 0.38);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, background 0.35s ease, border-color 0.35s ease;
 }
 .dark .glass-card {
-  background: rgba(15, 23, 42, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.03);
+  background:
+    radial-gradient(120% 95% at 12% -10%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(135deg, rgba(30, 41, 59, 0.48) 0%, rgba(15, 23, 42, 0.3) 34%, rgba(56, 189, 248, 0.08) 58%, rgba(30, 41, 59, 0.42) 84%, rgba(99, 102, 241, 0.2) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.04),
+    inset 0 18px 30px -22px rgba(148, 163, 255, 0.22),
+    0 20px 50px -28px rgba(0, 0, 0, 0.78);
 }
 .glass-card:hover {
   transform: translateY(-4px);
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(139, 92, 246, 0.3);
-  box-shadow: 0 10px 30px -10px rgba(139, 92, 246, 0.25);
+  background:
+    radial-gradient(120% 95% at 12% -10%, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 58%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.16) 32%, rgba(224, 242, 254, 0.2) 56%, rgba(237, 233, 254, 0.28) 84%, rgba(255, 255, 255, 0.5) 100%);
+  border-color: rgba(139, 92, 246, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.4),
+    inset 0 22px 34px -22px rgba(255, 255, 255, 0.95),
+    0 24px 54px -22px rgba(139, 92, 246, 0.42),
+    0 0 34px -14px rgba(34, 211, 238, 0.32);
 }
 .dark .glass-card:hover {
-  background: rgba(15, 23, 42, 0.45);
-  border-color: rgba(99, 102, 241, 0.25);
-  box-shadow: 0 10px 30px -10px rgba(99, 102, 241, 0.35);
+  background:
+    radial-gradient(120% 95% at 12% -10%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 58%),
+    linear-gradient(135deg, rgba(30, 41, 59, 0.6) 0%, rgba(15, 23, 42, 0.42) 34%, rgba(56, 189, 248, 0.12) 58%, rgba(30, 41, 59, 0.52) 84%, rgba(124, 58, 237, 0.28) 100%);
+  border-color: rgba(129, 140, 248, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.06),
+    inset 0 22px 34px -22px rgba(148, 163, 255, 0.3),
+    0 24px 56px -24px rgba(99, 102, 241, 0.5),
+    0 0 36px -16px rgba(56, 189, 248, 0.35);
 }
 
 .glass-input {
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px) saturate(170%);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  background:
+    radial-gradient(120% 120% at 10% -20%, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(140deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.2) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -1px 1px rgba(255, 255, 255, 0.2), 0 10px 26px -20px rgba(79, 70, 229, 0.5);
   transition: all 0.2s ease-in-out;
 }
 .dark .glass-input {
-  background: rgba(15, 23, 42, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.04);
+  background:
+    radial-gradient(120% 120% at 10% -20%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(140deg, rgba(30, 41, 59, 0.44) 0%, rgba(15, 23, 42, 0.28) 50%, rgba(30, 41, 59, 0.4) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 1px rgba(255, 255, 255, 0.04), 0 10px 26px -22px rgba(0, 0, 0, 0.7);
 }
 .glass-input:focus {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(99, 102, 241, 0.5);
-  box-shadow: 0 0 15px rgba(99, 102, 241, 0.15);
+  background:
+    radial-gradient(120% 120% at 10% -20%, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 58%),
+    linear-gradient(140deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.14) 50%, rgba(255, 255, 255, 0.28) 100%);
+  border-color: rgba(129, 140, 248, 0.7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 0 0 3px rgba(99, 102, 241, 0.18), 0 0 22px rgba(99, 102, 241, 0.25);
   outline: none;
+}
+.dark .glass-input:focus {
+  background:
+    radial-gradient(120% 120% at 10% -20%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 58%),
+    linear-gradient(140deg, rgba(30, 41, 59, 0.56) 0%, rgba(15, 23, 42, 0.4) 50%, rgba(30, 41, 59, 0.52) 100%);
+  border-color: rgba(129, 140, 248, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 0 3px rgba(99, 102, 241, 0.22), 0 0 22px rgba(99, 102, 241, 0.35);
 }
 
 .glass-btn {
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(16px) saturate(170%);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .glass-btn-primary {
@@ -270,18 +348,55 @@ html.dark .min-h-screen, html.dark #root {
   box-shadow: 7px 7px 16px rgba(0, 0, 0, 0.4), -6px -6px 14px rgba(40, 52, 70, 0.3);
 }
 
-/* Glassmorphism */
+/* Glassmorphism — liquid glass */
 .glass-liquid {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.32));
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  box-shadow: 0 18px 45px -24px rgba(79, 70, 229, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  background:
+    radial-gradient(120% 95% at 12% -10%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.3) 30%, rgba(224, 242, 254, 0.34) 55%, rgba(237, 233, 254, 0.42) 82%, rgba(255, 255, 255, 0.6) 100%);
+  backdrop-filter: blur(22px) saturate(185%) brightness(1.05);
+  -webkit-backdrop-filter: blur(22px) saturate(185%) brightness(1.05);
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.4),
+    inset 0 20px 34px -24px rgba(255, 255, 255, 0.92),
+    inset 0 -20px 34px -26px rgba(139, 92, 246, 0.3),
+    0 22px 52px -24px rgba(79, 70, 229, 0.45),
+    0 0 30px -18px rgba(34, 211, 238, 0.3);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease, background 0.35s ease;
 }
 .dark .glass-liquid {
-  background: linear-gradient(135deg, rgba(30, 41, 59, 0.65), rgba(15, 23, 42, 0.45));
-  border-color: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 18px 45px -24px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  background:
+    radial-gradient(120% 95% at 12% -10%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(135deg, rgba(51, 65, 85, 0.62) 0%, rgba(30, 41, 59, 0.4) 34%, rgba(160, 180, 255, 0.1) 56%, rgba(30, 41, 59, 0.5) 84%, rgba(99, 102, 241, 0.24) 100%);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.06),
+    inset 0 20px 34px -24px rgba(148, 163, 255, 0.28),
+    inset 0 -20px 34px -26px rgba(56, 189, 248, 0.22),
+    0 26px 60px -28px rgba(0, 0, 0, 0.8),
+    0 0 40px -22px rgba(99, 102, 241, 0.55);
+}
+.glass-liquid:hover {
+  border-color: rgba(255, 255, 255, 0.88);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.45),
+    inset 0 22px 36px -24px rgba(255, 255, 255, 0.98),
+    inset 0 -22px 36px -26px rgba(168, 85, 247, 0.4),
+    0 28px 62px -24px rgba(124, 58, 237, 0.5),
+    0 0 36px -14px rgba(34, 211, 238, 0.38);
+}
+.dark .glass-liquid:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.08),
+    inset 0 22px 36px -24px rgba(148, 163, 255, 0.34),
+    inset 0 -22px 36px -26px rgba(56, 189, 248, 0.28),
+    0 30px 66px -28px rgba(0, 0, 0, 0.85),
+    0 0 44px -18px rgba(99, 102, 241, 0.62);
 }
 
 /* Watermorphism */
@@ -425,31 +540,41 @@ html.dark .min-h-screen, html.dark #root {
 /* ============================================================
    1) Material style — cosmic glass + neon gaming (mockup design)
    ============================================================ */
-html[data-style='material'] body { background-color: #f4f5ff !important; }
-html[data-style='material'] .retro-page {
+html:is([data-style='material'], [data-style='faratar']) body { background-color: #f4f5ff !important; }
+html:is([data-style='material'], [data-style='faratar']) .retro-page {
   background-color: #f4f5ff !important;
   background-image:
+    linear-gradient(180deg, rgba(244, 245, 255, 0.06) 0%, rgba(244, 245, 255, 0.22) 60%, rgba(244, 245, 255, 0.4) 100%),
+    url("/backgrounds/material-light.jpg"),
     radial-gradient(900px 600px at 85% -5%, rgba(139, 92, 246, 0.16), transparent 62%),
     radial-gradient(800px 560px at 0% 30%, rgba(34, 211, 238, 0.14), transparent 60%),
     radial-gradient(700px 520px at 15% 105%, rgba(236, 72, 153, 0.1), transparent 62%) !important;
+  background-size: auto, cover, auto, auto, auto !important;
+  background-position: center, center top, center, center, center !important;
+  background-repeat: no-repeat !important;
   background-attachment: fixed !important;
 }
-html[data-style='material'].dark,
-html[data-style='material'].dark body { background-color: #090a12 !important; }
-html[data-style='material'].dark .retro-page {
+html:is([data-style='material'], [data-style='faratar']).dark,
+html:is([data-style='material'], [data-style='faratar']).dark body { background-color: #090a12 !important; }
+html:is([data-style='material'], [data-style='faratar']).dark .retro-page {
   background-color: #090a12 !important;
   background-image:
+    linear-gradient(180deg, rgba(9, 10, 18, 0.1) 0%, rgba(13, 11, 28, 0.22) 55%, rgba(20, 11, 41, 0.4) 100%),
+    url("/backgrounds/material-dark.jpg"),
     radial-gradient(900px 600px at 85% -5%, rgba(124, 58, 237, 0.3), transparent 62%),
     radial-gradient(800px 560px at 0% 30%, rgba(34, 211, 238, 0.12), transparent 60%),
     radial-gradient(700px 520px at 15% 105%, rgba(168, 85, 247, 0.22), transparent 62%),
     linear-gradient(180deg, #090a12 0%, #0d0b1c 45%, #140b29 100%) !important;
+  background-size: auto, cover, auto, auto, auto, auto !important;
+  background-position: center, center top, center, center, center, center !important;
+  background-repeat: no-repeat !important;
   background-attachment: fixed !important;
 }
-html[data-style='material'].dark .min-h-screen,
-html[data-style='material'].dark #root { background-color: #090a12 !important; }
+html:is([data-style='material'], [data-style='faratar']).dark .min-h-screen,
+html:is([data-style='material'], [data-style='faratar']).dark #root { background-color: #090a12 !important; }
 
 /* thin top rainbow / pixel accent bar */
-html[data-style='material'] .retro-page::before {
+html:is([data-style='material'], [data-style='faratar']) .retro-page::before {
   content: '';
   position: fixed;
   inset-inline: 0;
@@ -466,10 +591,10 @@ html[data-style='material'] .retro-page::before {
 }
 
 /* floating glass header bar */
-html[data-style='material'] .site-header { padding-top: 14px; padding-inline: 0.65rem; background: transparent !important; }
-html[data-style='material'] .site-stripes { display: none !important; }
-html[data-style='material'] .site-header-bar { background: transparent !important; border: 0 !important; box-shadow: none !important; }
-html[data-style='material'] .site-topbar {
+html:is([data-style='material'], [data-style='faratar']) .site-header { padding-top: 14px; padding-inline: 0.65rem; background: transparent !important; }
+html:is([data-style='material'], [data-style='faratar']) .site-stripes { display: none !important; }
+html:is([data-style='material'], [data-style='faratar']) .site-header-bar { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+html:is([data-style='material'], [data-style='faratar']) .site-topbar {
   max-width: 1360px;
   padding: 10px 14px;
   border-radius: 22px;
@@ -480,12 +605,12 @@ html[data-style='material'] .site-topbar {
   box-shadow: 0 20px 55px -26px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08),
     0 0 42px -18px rgba(139, 92, 246, 0.5);
 }
-html[data-style='material']:not(.dark) .site-topbar {
+html:is([data-style='material'], [data-style='faratar']):not(.dark) .site-topbar {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(243, 243, 255, 0.8));
   border-color: rgba(139, 92, 246, 0.18);
   box-shadow: 0 20px 48px -28px rgba(79, 70, 229, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
-html[data-style='material'] .site-nav {
+html:is([data-style='material'], [data-style='faratar']) .site-nav {
   margin-inline: 0.5rem 0 !important;
   background: transparent !important;
   border-color: transparent !important;
@@ -495,89 +620,126 @@ html[data-style='material'] .site-nav {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-html[data-style='material'] .site-nav > button { border-radius: 999px !important; }
-html[data-style='material'] .site-nav > button:not(.retro-btn):hover {
+html:is([data-style='material'], [data-style='faratar']) .site-nav > button { border-radius: 999px !important; }
+html:is([data-style='material'], [data-style='faratar']) .site-nav > button:not(.retro-btn):hover {
   background: rgba(139, 92, 246, 0.14) !important;
   color: #c4b5fd !important;
   box-shadow: none !important;
 }
-html[data-style='material']:not(.dark) .site-nav > button:not(.retro-btn):hover { color: #6d28d9 !important; }
-html[data-style='material'] .nav-search { margin-inline: auto !important; max-width: 26rem; }
-html[data-style='material'] .nav-search:focus-within {
+html:is([data-style='material'], [data-style='faratar']):not(.dark) .site-nav > button:not(.retro-btn):hover { color: #6d28d9 !important; }
+html:is([data-style='material'], [data-style='faratar']) .nav-search { margin-inline: auto !important; max-width: 26rem; }
+html:is([data-style='material'], [data-style='faratar']) .nav-search:focus-within {
   border-color: rgba(168, 85, 247, 0.5) !important;
   box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.14), 0 0 24px -8px rgba(34, 211, 238, 0.4);
 }
-html[data-style='material']:not(.dark) .nav-search {
+html:is([data-style='material'], [data-style='faratar']):not(.dark) .nav-search {
   background: rgba(255, 255, 255, 0.78) !important;
   border-color: rgba(99, 102, 241, 0.16) !important;
 }
-html[data-style='material'] .nav-cta { display: inline-flex !important; }
-html[data-style='material'] .nav-login-btn,
-html[data-style='material'] .nav-register-btn { display: none !important; }
+html:is([data-style='material'], [data-style='faratar']) .nav-cta { display: inline-flex !important; }
+html:is([data-style='material'], [data-style='faratar']) .nav-login-btn,
+html:is([data-style='material'], [data-style='faratar']) .nav-register-btn { display: none !important; }
 
 /* buttons, cards and pills */
-html[data-style='material'] .retro-btn {
+html:is([data-style='material'], [data-style='faratar']) .retro-btn {
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-radius: 999px !important;
   box-shadow: 0 10px 26px -14px rgba(124, 58, 237, 0.7) !important;
   transition: box-shadow 0.2s ease, transform 0.2s ease, background-color 0.2s ease, filter 0.2s ease,
     border-color 0.2s ease !important;
 }
-html[data-style='material']:not(.dark) .retro-btn {
+html:is([data-style='material'], [data-style='faratar']):not(.dark) .retro-btn {
   border-color: rgba(99, 102, 241, 0.2) !important;
   box-shadow: 0 10px 24px -16px rgba(79, 70, 229, 0.45) !important;
 }
-html[data-style='material'] .retro-btn:hover {
+html:is([data-style='material'], [data-style='faratar']) .retro-btn:hover {
   transform: translateY(-2px) !important;
   filter: brightness(1.06);
   box-shadow: 0 16px 34px -14px rgba(168, 85, 247, 0.75), 0 0 24px -8px rgba(34, 211, 238, 0.45) !important;
 }
-html[data-style='material'] .retro-btn:active { transform: translateY(0) !important; }
+html:is([data-style='material'], [data-style='faratar']) .retro-btn:active { transform: translateY(0) !important; }
 
-html[data-style='material'] .neu-card,
-html[data-style='material'] .glass-liquid {
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.03)) !important;
-  backdrop-filter: blur(16px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+html:is([data-style='material'], [data-style='faratar']) .neu-card,
+html:is([data-style='material'], [data-style='faratar']) .glass-liquid {
+  background:
+    radial-gradient(120% 95% at 12% -10%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(135deg, rgba(99, 102, 241, 0.24) 0%, rgba(30, 41, 59, 0.42) 30%, rgba(56, 189, 248, 0.14) 55%, rgba(30, 41, 59, 0.5) 82%, rgba(168, 85, 247, 0.3) 100%) !important;
+  backdrop-filter: blur(24px) saturate(190%) brightness(1.06) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(190%) brightness(1.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
   border-radius: 1.35rem !important;
-  box-shadow: 0 18px 40px -26px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.08),
+    inset 0 22px 34px -22px rgba(148, 163, 255, 0.38),
+    inset 0 -22px 34px -24px rgba(56, 189, 248, 0.28),
+    0 24px 58px -26px rgba(0, 0, 0, 0.85),
+    0 0 44px -24px rgba(124, 58, 237, 0.6) !important;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease, background 0.35s ease !important;
 }
-html[data-style='material']:not(.dark) .neu-card,
-html[data-style='material']:not(.dark) .glass-liquid {
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.9), rgba(247, 247, 255, 0.72)) !important;
-  border-color: rgba(99, 102, 241, 0.14) !important;
-  box-shadow: 0 18px 40px -28px rgba(79, 70, 229, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+html:is([data-style='material'], [data-style='faratar']):not(.dark) .neu-card,
+html:is([data-style='material'], [data-style='faratar']):not(.dark) .glass-liquid {
+  background:
+    radial-gradient(120% 95% at 12% -10%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0) 58%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(244, 243, 255, 0.64) 30%, rgba(224, 242, 254, 0.5) 55%, rgba(237, 233, 254, 0.7) 82%, rgba(255, 255, 255, 0.84) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.9) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.55),
+    inset 0 22px 34px -22px rgba(255, 255, 255, 0.98),
+    inset 0 -22px 34px -24px rgba(139, 92, 246, 0.28),
+    0 24px 54px -28px rgba(79, 70, 229, 0.48),
+    0 0 34px -20px rgba(34, 211, 238, 0.38) !important;
 }
-html[data-style='material'] .retro-card:hover {
+html:is([data-style='material'], [data-style='faratar']) .glass-liquid:hover {
+  border-color: rgba(168, 85, 247, 0.5) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.1),
+    inset 0 24px 38px -22px rgba(148, 163, 255, 0.44),
+    inset 0 -24px 38px -24px rgba(56, 189, 248, 0.35),
+    0 28px 66px -26px rgba(0, 0, 0, 0.9),
+    0 0 50px -20px rgba(168, 85, 247, 0.68) !important;
+}
+html:is([data-style='material'], [data-style='faratar']):not(.dark) .glass-liquid:hover {
+  border-color: rgba(168, 85, 247, 0.42) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.6),
+    inset 0 24px 38px -22px rgba(255, 255, 255, 1),
+    inset 0 -24px 38px -24px rgba(139, 92, 246, 0.34),
+    0 28px 62px -26px rgba(124, 58, 237, 0.5),
+    0 0 42px -16px rgba(34, 211, 238, 0.42) !important;
+}
+html:is([data-style='material'], [data-style='faratar']) .retro-card:hover {
   transform: translateY(-4px) !important;
   border-color: rgba(168, 85, 247, 0.45) !important;
   box-shadow: 0 24px 50px -24px rgba(124, 58, 237, 0.6), 0 0 30px -12px rgba(34, 211, 238, 0.35) !important;
 }
-html[data-style='material']:not(.dark) .retro-card:hover {
+html:is([data-style='material'], [data-style='faratar']):not(.dark) .retro-card:hover {
   border-color: rgba(139, 92, 246, 0.35) !important;
   box-shadow: 0 24px 48px -26px rgba(99, 102, 241, 0.45) !important;
 }
-html[data-style='material'] .hero-shell .glass-liquid {
+html:is([data-style='material'], [data-style='faratar']) .hero-shell .glass-liquid {
   border-radius: 999px !important;
   box-shadow: 0 10px 26px -18px rgba(124, 58, 237, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
 }
 
 /* hide the old hero decorations for Material (the isometric scene replaces them) */
-html[data-style='material'] .water-blob,
-html[data-style='material'] .retro-scanlines,
-html[data-style='material'] .retro-scanlines-light,
-html[data-style='material'] .retro-dots,
-html[data-style='material'] .retro-grid-floor,
-html[data-style='material'] .hero-fantasy-art,
-html[data-style='material'] .hero-stars,
-html[data-style='material'] .hero-mountains,
-html[data-style='material'] .hero-decor {
+html:is([data-style='material'], [data-style='faratar']) .water-blob,
+html:is([data-style='material'], [data-style='faratar']) .retro-scanlines,
+html:is([data-style='material'], [data-style='faratar']) .retro-scanlines-light,
+html:is([data-style='material'], [data-style='faratar']) .retro-dots,
+html:is([data-style='material'], [data-style='faratar']) .retro-grid-floor,
+html:is([data-style='material'], [data-style='faratar']) .hero-fantasy-art,
+html:is([data-style='material'], [data-style='faratar']) .hero-stars,
+html:is([data-style='material'], [data-style='faratar']) .hero-mountains,
+html:is([data-style='material'], [data-style='faratar']) .hero-decor {
   display: none !important;
 }
 
 /* hero glass card */
-html[data-style='material'] .hero-shell {
+html:is([data-style='material'], [data-style='faratar']) .hero-shell {
   background:
     radial-gradient(640px 420px at 20% 48%, rgba(139, 92, 246, 0.24), transparent 62%),
     radial-gradient(560px 380px at 82% 8%, rgba(34, 211, 238, 0.12), transparent 60%),
@@ -589,7 +751,7 @@ html[data-style='material'] .hero-shell {
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
 }
-html[data-style='material']:not(.dark) .hero-shell {
+html:is([data-style='material'], [data-style='faratar']):not(.dark) .hero-shell {
   background:
     radial-gradient(640px 420px at 20% 48%, rgba(139, 92, 246, 0.14), transparent 62%),
     radial-gradient(560px 380px at 82% 8%, rgba(34, 211, 238, 0.16), transparent 60%),
@@ -597,17 +759,17 @@ html[data-style='material']:not(.dark) .hero-shell {
   border-color: rgba(139, 92, 246, 0.2) !important;
   box-shadow: 0 36px 80px -44px rgba(79, 70, 229, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
 }
-html[data-style='material'].dark .hero-shell h1 span {
+html:is([data-style='material'], [data-style='faratar']).dark .hero-shell h1 span {
   background-image: linear-gradient(90deg, #c084fc, #e879f9, #a78bfa) !important;
 }
-html[data-style='material'] .hero-chip {
+html:is([data-style='material'], [data-style='faratar']) .hero-chip {
   border-radius: 999px;
   background: rgba(18, 17, 40, 0.78);
   border-color: rgba(168, 85, 247, 0.35);
   color: #ece9ff;
   box-shadow: 0 14px 30px -16px rgba(88, 28, 235, 0.8);
 }
-html[data-style='material']:not(.dark) .hero-chip {
+html:is([data-style='material'], [data-style='faratar']):not(.dark) .hero-chip {
   background: rgba(255, 255, 255, 0.86);
   border-color: rgba(139, 92, 246, 0.25);
   color: #3b1d7a;
@@ -731,7 +893,7 @@ html[data-style='material']:not(.dark) .hero-chip {
   0%, 100% { translate: 0 0; }
   50% { translate: 0 -7px; }
 }
-html[data-style='material']:not(.dark) .mat-chip {
+html:is([data-style='material'], [data-style='faratar']):not(.dark) .mat-chip {
   color: #3b1d7a;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(240, 238, 255, 0.8));
   border-color: rgba(139, 92, 246, 0.32);
@@ -740,7 +902,7 @@ html[data-style='material']:not(.dark) .mat-chip {
 
 /* floating support launcher: bottom-left purple-cyan glass pill */
 .floating-support-label { display: none; }
-html[data-style='material'] .floating-support {
+html:is([data-style='material'], [data-style='faratar']) .floating-support {
   left: 1rem !important;
   right: auto !important;
   width: auto !important;
@@ -750,13 +912,13 @@ html[data-style='material'] .floating-support {
   background: linear-gradient(135deg, #7c3aed 0%, #d946ef 52%, #06b6d4 100%) !important;
   box-shadow: 0 16px 40px -14px rgba(124, 58, 237, 0.75), 0 0 26px -8px rgba(34, 211, 238, 0.5) !important;
 }
-html[data-style='material'] .floating-support-label { display: inline !important; }
+html:is([data-style='material'], [data-style='faratar']) .floating-support-label { display: inline !important; }
 @media (min-width: 1024px) {
-  html[data-style='material'] .floating-support { left: 1.5rem !important; }
+  html:is([data-style='material'], [data-style='faratar']) .floating-support { left: 1.5rem !important; }
 }
 
 /* drawer gets the same glass look */
-html[data-style='material'].dark .site-drawer {
+html:is([data-style='material'], [data-style='faratar']).dark .site-drawer {
   background: linear-gradient(165deg, #15142c, #0b0a18) !important;
   border-color: rgba(139, 92, 246, 0.2) !important;
 }
@@ -768,7 +930,7 @@ html[data-style='material'].dark .site-drawer {
   .mat-float-slow,
   .mat-float-slower,
   .mat-chip,
-  html[data-style='material'] .retro-page::before { animation: none !important; }
+  html:is([data-style='material'], [data-style='faratar']) .retro-page::before { animation: none !important; }
 }
 
 /* ============================================================
@@ -900,7 +1062,7 @@ html[data-style='parallax'] .retro-page {
   background-image:
     radial-gradient(900px 500px at 80% 0%, rgba(129, 140, 248, 0.25), transparent 60%),
     radial-gradient(900px 600px at 10% 100%, rgba(56, 189, 248, 0.22), transparent 60%) !important;
-  background-attachment: fixed !important;
+  background-attachment: scroll !important;
 }
 html[data-style='parallax'].dark,
 html[data-style='parallax'].dark body { background-color: #060a1c !important; }
@@ -909,24 +1071,40 @@ html[data-style='parallax'].dark .retro-page {
   background-image:
     radial-gradient(900px 500px at 80% 0%, rgba(124, 58, 237, 0.28), transparent 60%),
     radial-gradient(900px 600px at 10% 100%, rgba(14, 165, 233, 0.2), transparent 60%) !important;
-  background-attachment: fixed !important;
+  background-attachment: scroll !important;
 }
 html[data-style='parallax'].dark .min-h-screen,
 html[data-style='parallax'].dark #root { background-color: #060a1c !important; }
 
 html[data-style='parallax'] .neu-card,
 html[data-style='parallax'] .glass-liquid {
-  background: rgba(255, 255, 255, 0.62) !important;
-  backdrop-filter: blur(18px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
-  border: 1px solid rgba(129, 140, 248, 0.35) !important;
-  box-shadow: 0 22px 48px -28px rgba(49, 46, 129, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+  background:
+    radial-gradient(120% 95% at 12% -10%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.34) 30%, rgba(224, 242, 254, 0.4) 55%, rgba(237, 233, 254, 0.46) 82%, rgba(255, 255, 255, 0.64) 100%) !important;
+  backdrop-filter: blur(24px) saturate(185%) brightness(1.05) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(185%) brightness(1.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.45),
+    inset 0 22px 36px -24px rgba(255, 255, 255, 0.95),
+    inset 0 -22px 36px -26px rgba(99, 102, 241, 0.3),
+    0 24px 54px -28px rgba(49, 46, 129, 0.55),
+    0 0 36px -18px rgba(56, 189, 248, 0.4) !important;
 }
 html[data-style='parallax'].dark .neu-card,
 html[data-style='parallax'].dark .glass-liquid {
-  background: rgba(17, 24, 55, 0.55) !important;
-  border-color: rgba(129, 140, 248, 0.28) !important;
-  box-shadow: 0 22px 48px -26px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  background:
+    radial-gradient(120% 95% at 12% -10%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(135deg, rgba(30, 41, 99, 0.6) 0%, rgba(17, 24, 55, 0.4) 34%, rgba(160, 180, 255, 0.12) 56%, rgba(17, 24, 55, 0.5) 84%, rgba(99, 102, 241, 0.26) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.06),
+    inset 0 22px 36px -24px rgba(148, 163, 255, 0.3),
+    inset 0 -22px 36px -26px rgba(56, 189, 248, 0.24),
+    0 26px 60px -28px rgba(0, 0, 0, 0.8),
+    0 0 42px -22px rgba(99, 102, 241, 0.55) !important;
 }
 html[data-style='parallax'] .retro-card:hover {
   transform: translateY(-5px) !important;
@@ -1326,24 +1504,24 @@ html[data-style='parallax'] .hero-mountains {
 /* ============================================================
    Material style — smoother motion + UI polish (v2)
    ============================================================ */
-html[data-style='material'] {
+html:is([data-style='material'], [data-style='faratar']) {
   --mat-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --mat-breath: cubic-bezier(0.45, 0, 0.55, 1);
   scrollbar-color: rgba(139, 92, 246, 0.5) transparent;
   scrollbar-width: thin;
 }
-html[data-style='material'] ::selection { background: rgba(168, 85, 247, 0.32); color: inherit; }
-html[data-style='material'] :focus-visible { outline: 2px solid #a78bfa; outline-offset: 3px; }
+html:is([data-style='material'], [data-style='faratar']) ::selection { background: rgba(168, 85, 247, 0.32); color: inherit; }
+html:is([data-style='material'], [data-style='faratar']) :focus-visible { outline: 2px solid #a78bfa; outline-offset: 3px; }
 
 /* slim violet scrollbar */
-html[data-style='material'] ::-webkit-scrollbar { width: 10px; height: 10px; }
-html[data-style='material'] ::-webkit-scrollbar-track { background: transparent; }
-html[data-style='material'] ::-webkit-scrollbar-thumb {
+html:is([data-style='material'], [data-style='faratar']) ::-webkit-scrollbar { width: 10px; height: 10px; }
+html:is([data-style='material'], [data-style='faratar']) ::-webkit-scrollbar-track { background: transparent; }
+html:is([data-style='material'], [data-style='faratar']) ::-webkit-scrollbar-thumb {
   border-radius: 999px;
   border: 2px solid transparent;
   background: linear-gradient(180deg, #8b5cf6, #22d3ee) padding-box;
 }
-html[data-style='material']:not(.dark) ::-webkit-scrollbar-thumb {
+html:is([data-style='material'], [data-style='faratar']):not(.dark) ::-webkit-scrollbar-thumb {
   background: linear-gradient(180deg, #a78bfa, #818cf8) padding-box;
 }
 
@@ -1390,24 +1568,24 @@ html[data-style='material']:not(.dark) ::-webkit-scrollbar-thumb {
 }
 
 /* --- hero entrance --- */
-html[data-style='material'] .hero-copy > * { animation: mat-rise 0.95s var(--mat-spring) both; }
-html[data-style='material'] .hero-copy > *:nth-child(1) { animation-delay: 0.06s; }
-html[data-style='material'] .hero-copy > *:nth-child(2) { animation-delay: 0.14s; }
-html[data-style='material'] .hero-copy > *:nth-child(3) { animation-delay: 0.22s; }
-html[data-style='material'] .hero-copy > *:nth-child(4) { animation-delay: 0.3s; }
-html[data-style='material'] .hero-copy > *:nth-child(5) { animation-delay: 0.38s; }
-html[data-style='material'] .hero-copy > *:nth-child(6) { animation-delay: 0.46s; }
-html[data-style='material'] .mat-scene {
+html:is([data-style='material'], [data-style='faratar']) .hero-copy > * { animation: mat-rise 0.95s var(--mat-spring) both; }
+html:is([data-style='material'], [data-style='faratar']) .hero-copy > *:nth-child(1) { animation-delay: 0.06s; }
+html:is([data-style='material'], [data-style='faratar']) .hero-copy > *:nth-child(2) { animation-delay: 0.14s; }
+html:is([data-style='material'], [data-style='faratar']) .hero-copy > *:nth-child(3) { animation-delay: 0.22s; }
+html:is([data-style='material'], [data-style='faratar']) .hero-copy > *:nth-child(4) { animation-delay: 0.3s; }
+html:is([data-style='material'], [data-style='faratar']) .hero-copy > *:nth-child(5) { animation-delay: 0.38s; }
+html:is([data-style='material'], [data-style='faratar']) .hero-copy > *:nth-child(6) { animation-delay: 0.46s; }
+html:is([data-style='material'], [data-style='faratar']) .mat-scene {
   animation: mat-scene-rise 1.15s var(--mat-spring) 0.08s both;
   transition: filter 0.5s ease;
 }
-html[data-style='material'] .hero-shell h1 span {
+html:is([data-style='material'], [data-style='faratar']) .hero-shell h1 span {
   background-size: 220% auto;
   animation: hero-gradient-pan 9s var(--mat-breath) infinite alternate;
 }
 
 /* soft drifting aura inside the hero card */
-html[data-style='material'] .hero-shell::before {
+html:is([data-style='material'], [data-style='faratar']) .hero-shell::before {
   content: '';
   position: absolute;
   inset: -40% -20%;
@@ -1416,42 +1594,42 @@ html[data-style='material'] .hero-shell::before {
   background: radial-gradient(closest-side, rgba(168, 85, 247, 0.16), transparent 70%);
   animation: mat-aura 14s var(--mat-breath) infinite alternate;
 }
-html[data-style='material']:not(.dark) .hero-shell::before {
+html:is([data-style='material'], [data-style='faratar']):not(.dark) .hero-shell::before {
   background: radial-gradient(closest-side, rgba(139, 92, 246, 0.12), rgba(34, 211, 238, 0.08) 55%, transparent 72%);
 }
-html[data-style='material'] .hero-shell {
+html:is([data-style='material'], [data-style='faratar']) .hero-shell {
   transition: border-color 0.6s ease, box-shadow 0.6s ease, background 0.6s ease;
 }
-html[data-style='material'] .hero-shell:hover { border-color: rgba(168, 85, 247, 0.38) !important; }
+html:is([data-style='material'], [data-style='faratar']) .hero-shell:hover { border-color: rgba(168, 85, 247, 0.38) !important; }
 
 /* --- scene motion --- */
-html[data-style='material'] .mat-scene-glow { animation: mat-breathe 9s var(--mat-breath) infinite; }
-html[data-style='material'] .mat-ring--one { animation: mat-ring 22s linear infinite; }
-html[data-style='material'] .mat-ring--two { animation: mat-ring-rev 30s linear infinite; }
-html[data-style='material'] .mat-scene-canvas { transition: scale 0.7s var(--mat-spring); }
-html[data-style='material'] .mat-scene:hover .mat-scene-canvas { scale: 1.035; }
-html[data-style='material'] .mat-float {
+html:is([data-style='material'], [data-style='faratar']) .mat-scene-glow { animation: mat-breathe 9s var(--mat-breath) infinite; }
+html:is([data-style='material'], [data-style='faratar']) .mat-ring--one { animation: mat-ring 22s linear infinite; }
+html:is([data-style='material'], [data-style='faratar']) .mat-ring--two { animation: mat-ring-rev 30s linear infinite; }
+html:is([data-style='material'], [data-style='faratar']) .mat-scene-canvas { transition: scale 0.7s var(--mat-spring); }
+html:is([data-style='material'], [data-style='faratar']) .mat-scene:hover .mat-scene-canvas { scale: 1.035; }
+html:is([data-style='material'], [data-style='faratar']) .mat-float {
   animation: mat-float-soft 9s var(--mat-breath) infinite;
   animation-delay: -2.2s;
 }
-html[data-style='material'] .mat-float-slow {
+html:is([data-style='material'], [data-style='faratar']) .mat-float-slow {
   animation: mat-float-soft-rev 11s var(--mat-breath) infinite;
   animation-delay: -4s;
 }
-html[data-style='material'] .mat-float-slower {
+html:is([data-style='material'], [data-style='faratar']) .mat-float-slower {
   animation: mat-float-soft 12.5s var(--mat-breath) infinite;
   animation-delay: -6s;
 }
-html[data-style='material'] .mat-scene-emblem-img { transition: filter 0.5s ease; }
-html[data-style='material'] .mat-particle { animation: mat-twinkle 7.5s var(--mat-breath) infinite; }
-html[data-style='material'] .mat-chip {
+html:is([data-style='material'], [data-style='faratar']) .mat-scene-emblem-img { transition: filter 0.5s ease; }
+html:is([data-style='material'], [data-style='faratar']) .mat-particle { animation: mat-twinkle 7.5s var(--mat-breath) infinite; }
+html:is([data-style='material'], [data-style='faratar']) .mat-chip {
   animation: mat-chip-float 8s var(--mat-breath) infinite;
   transition: scale 0.45s var(--mat-spring), border-color 0.4s ease, box-shadow 0.4s ease,
     background-color 0.4s ease;
 }
-html[data-style='material'] .mat-chip:nth-of-type(2) { animation-delay: -2.6s; }
-html[data-style='material'] .mat-chip:nth-of-type(3) { animation-delay: -5.2s; }
-html[data-style='material'] .mat-scene:hover .mat-chip {
+html:is([data-style='material'], [data-style='faratar']) .mat-chip:nth-of-type(2) { animation-delay: -2.6s; }
+html:is([data-style='material'], [data-style='faratar']) .mat-chip:nth-of-type(3) { animation-delay: -5.2s; }
+html:is([data-style='material'], [data-style='faratar']) .mat-scene:hover .mat-chip {
   scale: 1.045;
   border-color: rgba(168, 85, 247, 0.7);
   box-shadow: 0 16px 34px -14px rgba(168, 85, 247, 0.85), 0 0 26px -8px rgba(34, 211, 238, 0.45),
@@ -1459,121 +1637,121 @@ html[data-style='material'] .mat-scene:hover .mat-chip {
 }
 
 /* --- scroll reveal --- */
-html[data-style='material'] .reveal {
+html:is([data-style='material'], [data-style='faratar']) .reveal {
   opacity: 0;
   transform: translateY(30px) scale(0.985);
   filter: blur(6px);
   transition: opacity 0.9s var(--mat-spring), transform 0.9s var(--mat-spring), filter 0.9s var(--mat-spring);
 }
-html[data-style='material'] .reveal.is-visible { opacity: 1; transform: none; filter: blur(0); }
+html:is([data-style='material'], [data-style='faratar']) .reveal.is-visible { opacity: 1; transform: none; filter: blur(0); }
 
 /* --- top rainbow bar --- */
-html[data-style='material'] .retro-page::before { animation: material-rainbow 14s linear infinite; }
+html:is([data-style='material'], [data-style='faratar']) .retro-page::before { animation: material-rainbow 14s linear infinite; }
 
 /* --- header --- */
-html[data-style='material'] .site-topbar {
+html:is([data-style='material'], [data-style='faratar']) .site-topbar {
   transition: padding 0.45s var(--mat-spring), border-color 0.45s ease, box-shadow 0.45s ease,
     background 0.45s ease;
 }
-html[data-style='material'] .site-topbar:hover { border-color: rgba(168, 85, 247, 0.36); }
-html[data-style='material'] .site-topbar.is-scrolled {
+html:is([data-style='material'], [data-style='faratar']) .site-topbar:hover { border-color: rgba(168, 85, 247, 0.36); }
+html:is([data-style='material'], [data-style='faratar']) .site-topbar.is-scrolled {
   padding-block: 7px;
   border-color: rgba(139, 92, 246, 0.34);
   box-shadow: 0 22px 60px -24px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.1),
     0 0 52px -18px rgba(139, 92, 246, 0.65);
 }
-html[data-style='material']:not(.dark) .site-topbar.is-scrolled {
+html:is([data-style='material'], [data-style='faratar']):not(.dark) .site-topbar.is-scrolled {
   border-color: rgba(139, 92, 246, 0.3);
   box-shadow: 0 22px 52px -26px rgba(79, 70, 229, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
-html[data-style='material'] .site-nav > button:not(.retro-btn) {
+html:is([data-style='material'], [data-style='faratar']) .site-nav > button:not(.retro-btn) {
   transition: color 0.3s ease, background-color 0.35s ease, transform 0.35s var(--mat-spring),
     box-shadow 0.35s ease;
 }
-html[data-style='material'] .site-nav > button:not(.retro-btn):hover { transform: translateY(-1px); }
-html[data-style='material'] .site-nav > button:not(.retro-btn):active { transform: translateY(0) scale(0.97); }
-html[data-style='material'] .nav-search {
+html:is([data-style='material'], [data-style='faratar']) .site-nav > button:not(.retro-btn):hover { transform: translateY(-1px); }
+html:is([data-style='material'], [data-style='faratar']) .site-nav > button:not(.retro-btn):active { transform: translateY(0) scale(0.97); }
+html:is([data-style='material'], [data-style='faratar']) .nav-search {
   transition: box-shadow 0.4s ease, border-color 0.4s ease, background-color 0.4s ease !important;
 }
 
 /* --- buttons --- */
-html[data-style='material'] .retro-btn {
+html:is([data-style='material'], [data-style='faratar']) .retro-btn {
   transition: transform 0.45s var(--mat-spring), box-shadow 0.45s var(--mat-spring),
     background-color 0.3s ease, border-color 0.3s ease, filter 0.35s ease !important;
 }
-html[data-style='material'] .retro-btn:hover {
+html:is([data-style='material'], [data-style='faratar']) .retro-btn:hover {
   transform: translateY(-3px) scale(1.015) !important;
   filter: brightness(1.07);
 }
-html[data-style='material'] .retro-btn:active {
+html:is([data-style='material'], [data-style='faratar']) .retro-btn:active {
   transform: translateY(-0.5px) scale(0.975) !important;
   filter: brightness(0.98);
   transition-duration: 0.12s !important;
 }
-html[data-style='material'] .hero-copy > div > .retro-btn:first-child {
+html:is([data-style='material'], [data-style='faratar']) .hero-copy > div > .retro-btn:first-child {
   background-size: 200% 100% !important;
   background-position: 0% 50%;
 }
-html[data-style='material'] .hero-copy > div > .retro-btn:first-child:hover {
+html:is([data-style='material'], [data-style='faratar']) .hero-copy > div > .retro-btn:first-child:hover {
   animation: mat-btn-pan 3.2s ease-in-out infinite;
 }
 
 /* --- cards --- */
-html[data-style='material'] .neu-card {
+html:is([data-style='material'], [data-style='faratar']) .neu-card {
   transition: transform 0.55s var(--mat-spring), box-shadow 0.55s var(--mat-spring),
     border-color 0.35s ease, background-color 0.35s ease !important;
 }
-html[data-style='material'] .neu-card:hover {
+html:is([data-style='material'], [data-style='faratar']) .neu-card:hover {
   transform: translateY(-4px);
   border-color: rgba(168, 85, 247, 0.4) !important;
   box-shadow: 0 24px 50px -26px rgba(124, 58, 237, 0.55), 0 0 28px -14px rgba(34, 211, 238, 0.35) !important;
 }
-html[data-style='material']:not(.dark) .neu-card:hover {
+html:is([data-style='material'], [data-style='faratar']):not(.dark) .neu-card:hover {
   border-color: rgba(139, 92, 246, 0.32) !important;
   box-shadow: 0 24px 48px -28px rgba(79, 70, 229, 0.42) !important;
 }
-html[data-style='material'] .retro-card {
+html:is([data-style='material'], [data-style='faratar']) .retro-card {
   transition: transform 0.55s var(--mat-spring), box-shadow 0.55s var(--mat-spring),
     border-color 0.35s ease, background-color 0.35s ease !important;
 }
-html[data-style='material'] .retro-card:hover {
+html:is([data-style='material'], [data-style='faratar']) .retro-card:hover {
   transform: translateY(-6px) scale(1.008) !important;
   border-color: rgba(168, 85, 247, 0.5) !important;
   box-shadow: 0 28px 58px -26px rgba(124, 58, 237, 0.65), 0 0 34px -12px rgba(34, 211, 238, 0.4),
     inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
 }
-html[data-style='material']:not(.dark) .retro-card:hover {
+html:is([data-style='material'], [data-style='faratar']):not(.dark) .retro-card:hover {
   border-color: rgba(139, 92, 246, 0.38) !important;
   box-shadow: 0 26px 52px -28px rgba(99, 102, 241, 0.45) !important;
 }
 
 /* --- floating support --- */
-html[data-style='material'] .floating-support {
+html:is([data-style='material'], [data-style='faratar']) .floating-support {
   transition: scale 0.45s var(--mat-spring), translate 0.45s var(--mat-spring), box-shadow 0.45s ease,
     filter 0.35s ease !important;
   animation: mat-support-float 5.5s var(--mat-breath) infinite;
 }
-html[data-style='material'] .floating-support:hover {
+html:is([data-style='material'], [data-style='faratar']) .floating-support:hover {
   filter: brightness(1.08);
   box-shadow: 0 20px 46px -12px rgba(124, 58, 237, 0.85), 0 0 34px -6px rgba(34, 211, 238, 0.6) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html[data-style='material'] .hero-copy > *,
-  html[data-style='material'] .mat-scene,
-  html[data-style='material'] .mat-scene-glow,
-  html[data-style='material'] .mat-ring,
-  html[data-style='material'] .mat-float,
-  html[data-style='material'] .mat-float-slow,
-  html[data-style='material'] .mat-float-slower,
-  html[data-style='material'] .mat-chip,
-  html[data-style='material'] .mat-particle,
-  html[data-style='material'] .hero-shell::before,
-  html[data-style='material'] .hero-shell h1 span,
-  html[data-style='material'] .hero-copy > div > .retro-btn:first-child,
-  html[data-style='material'] .floating-support,
-  html[data-style='material'] .retro-page::before { animation: none !important; }
-  html[data-style='material'] .reveal {
+  html:is([data-style='material'], [data-style='faratar']) .hero-copy > *,
+  html:is([data-style='material'], [data-style='faratar']) .mat-scene,
+  html:is([data-style='material'], [data-style='faratar']) .mat-scene-glow,
+  html:is([data-style='material'], [data-style='faratar']) .mat-ring,
+  html:is([data-style='material'], [data-style='faratar']) .mat-float,
+  html:is([data-style='material'], [data-style='faratar']) .mat-float-slow,
+  html:is([data-style='material'], [data-style='faratar']) .mat-float-slower,
+  html:is([data-style='material'], [data-style='faratar']) .mat-chip,
+  html:is([data-style='material'], [data-style='faratar']) .mat-particle,
+  html:is([data-style='material'], [data-style='faratar']) .hero-shell::before,
+  html:is([data-style='material'], [data-style='faratar']) .hero-shell h1 span,
+  html:is([data-style='material'], [data-style='faratar']) .hero-copy > div > .retro-btn:first-child,
+  html:is([data-style='material'], [data-style='faratar']) .floating-support,
+  html:is([data-style='material'], [data-style='faratar']) .retro-page::before { animation: none !important; }
+  html:is([data-style='material'], [data-style='faratar']) .reveal {
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;
@@ -1972,7 +2150,7 @@ html.dark .up-root .glass-input:focus {
 .back-to-top { animation: ux-fade-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 @media (min-width: 1024px) {
   /* In Material the support pill sits on the left, so the top button sits on the right */
-  html[data-style='material'] .back-to-top { left: auto !important; right: 1.5rem !important; }
+  html:is([data-style='material'], [data-style='faratar']) .back-to-top { left: auto !important; right: 1.5rem !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   .back-to-top { animation: none; }
@@ -1987,24 +2165,24 @@ html.dark .up-root .glass-input:focus {
 
 /* Very narrow phones: compact Material header */
 @media (max-width: 359px) {
-  html[data-style='material'] .site-topbar { gap: 0.3rem; padding-inline: 9px; }
-  html[data-style='material'] .site-topbar .theme-switch { width: 52px; height: 30px; padding-inline: 5px; }
-  html[data-style='material'] .site-topbar .theme-switch-knob { width: 24px; height: 24px; margin-top: -12px; }
-  html[data-style='material'].dark .site-topbar .theme-switch-knob { left: calc(100% - 27px); }
-  html[data-style='material'] .nav-cta { padding-inline: 0.6rem !important; gap: 0.35rem !important; }
+  html:is([data-style='material'], [data-style='faratar']) .site-topbar { gap: 0.3rem; padding-inline: 9px; }
+  html:is([data-style='material'], [data-style='faratar']) .site-topbar .theme-switch { width: 52px; height: 30px; padding-inline: 5px; }
+  html:is([data-style='material'], [data-style='faratar']) .site-topbar .theme-switch-knob { width: 24px; height: 24px; margin-top: -12px; }
+  html:is([data-style='material'], [data-style='faratar']).dark .site-topbar .theme-switch-knob { left: calc(100% - 27px); }
+  html:is([data-style='material'], [data-style='faratar']) .nav-cta { padding-inline: 0.6rem !important; gap: 0.35rem !important; }
 }
 
 /* Floating buttons: the top button never sits on the support button */
 @media (max-width: 1023px) {
-  html[data-style='material'] .back-to-top { left: auto !important; right: 1rem !important; }
+  html:is([data-style='material'], [data-style='faratar']) .back-to-top { left: auto !important; right: 1rem !important; }
 }
 @media (max-width: 639px) {
-  html[data-style='material'] .floating-support {
+  html:is([data-style='material'], [data-style='faratar']) .floating-support {
     width: 3.5rem !important;
     padding-inline: 0 !important;
     justify-content: center;
   }
-  html[data-style='material'] .floating-support-label { display: none !important; }
+  html:is([data-style='material'], [data-style='faratar']) .floating-support-label { display: none !important; }
 }
 
 /* User panel: on small screens the side tabs become one scrollable chip row */
@@ -3426,4 +3604,484 @@ html[data-style]:not(.dark) .mat-chip {
   .msg-more,
   .msg-conv,
   .msg-icon-btn { transition: none !important; }
+}
+
+/* ============================================================
+   5) Faratar style — a refined copy of Material:
+      quiet luxury glass, soft clay depth, subtle skeuomorphic
+      highlights, liquid glass blur, spatial ambient layers
+      and a controlled maximal palette
+   ============================================================ */
+
+/* --- background: deep velvet night / pearl morning, soft ambient light --- */
+html[data-style='faratar'] body { background-color: #f5f3ee !important; }
+html[data-style='faratar'] .retro-page {
+  background-color: #f5f3ee !important;
+  background-image:
+    linear-gradient(180deg, rgba(248, 246, 241, 0.08) 0%, rgba(244, 242, 248, 0.24) 55%, rgba(247, 241, 234, 0.42) 100%),
+    url("/backgrounds/material-light.jpg"),
+    radial-gradient(900px 600px at 88% -10%, rgba(167, 139, 250, 0.2), transparent 62%),
+    radial-gradient(820px 560px at 4% 12%, rgba(125, 211, 252, 0.16), transparent 60%),
+    radial-gradient(760px 520px at 50% 112%, rgba(249, 214, 158, 0.22), transparent 62%),
+    linear-gradient(180deg, #f8f6f1 0%, #f4f2f8 48%, #f7f1ea 100%) !important;
+  background-size: auto, cover, auto, auto, auto, auto !important;
+  background-position: center, center top, center, center, center, center !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+}
+html[data-style='faratar'].dark,
+html[data-style='faratar'].dark body { background-color: #070913 !important; }
+html[data-style='faratar'].dark .retro-page {
+  background-color: #070913 !important;
+  background-image:
+    linear-gradient(180deg, rgba(7, 9, 19, 0.12) 0%, rgba(10, 13, 31, 0.24) 55%, rgba(11, 10, 24, 0.42) 100%),
+    url("/backgrounds/material-dark.jpg"),
+    radial-gradient(900px 620px at 86% -8%, rgba(109, 78, 219, 0.26), transparent 62%),
+    radial-gradient(820px 560px at 4% 16%, rgba(56, 130, 210, 0.14), transparent 60%),
+    radial-gradient(760px 540px at 50% 112%, rgba(201, 162, 92, 0.12), transparent 62%),
+    linear-gradient(180deg, #070913 0%, #0a0d1f 48%, #0b0a18 100%) !important;
+  background-size: auto, cover, auto, auto, auto, auto !important;
+  background-position: center, center top, center, center, center, center !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+}
+html[data-style='faratar'].dark .min-h-screen,
+html[data-style='faratar'].dark #root { background-color: #070913 !important; }
+
+/* --- top accent: thin champagne-violet hairline --- */
+html[data-style='faratar'] .retro-page::before {
+  height: 2px;
+  background: linear-gradient(90deg, rgba(201, 162, 92, 0), #c9a25c 18%, #a78bfa 52%, #67c7e8 82%, rgba(103, 199, 232, 0));
+  background-size: 100% 100%;
+  opacity: 0.85;
+  animation: none;
+}
+
+/* --- header: floating frosted glass bar --- */
+html[data-style='faratar'] .site-header { padding-top: 12px; padding-inline: 0.85rem; }
+html[data-style='faratar'] .site-topbar {
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 46%),
+    linear-gradient(135deg, rgba(17, 19, 38, 0.82), rgba(10, 11, 26, 0.76));
+  backdrop-filter: blur(34px) saturate(165%) brightness(1.03);
+  -webkit-backdrop-filter: blur(34px) saturate(165%) brightness(1.03);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 18px 44px -24px rgba(0, 0, 0, 0.75),
+    0 2px 10px -4px rgba(0, 0, 0, 0.35);
+}
+html[data-style='faratar']:not(.dark) .site-topbar {
+  border-color: rgba(255, 255, 255, 0.72);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0) 46%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.82), rgba(246, 243, 252, 0.72));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 18px 44px -26px rgba(52, 48, 90, 0.36),
+    0 2px 8px -4px rgba(52, 48, 90, 0.14);
+}
+html[data-style='faratar'] .site-topbar:hover { border-color: rgba(201, 162, 92, 0.32); }
+html[data-style='faratar'] .site-topbar.is-scrolled {
+  padding-block: 8px;
+  border-color: rgba(201, 162, 92, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 22px 50px -24px rgba(0, 0, 0, 0.82);
+}
+html[data-style='faratar']:not(.dark) .site-topbar.is-scrolled {
+  border-color: rgba(201, 162, 92, 0.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 22px 48px -28px rgba(52, 48, 90, 0.38);
+}
+
+/* --- search pill --- */
+html[data-style='faratar'] .nav-search {
+  border-radius: 999px !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 1px 4px rgba(0, 0, 0, 0.28) !important;
+}
+html[data-style='faratar']:not(.dark) .nav-search {
+  border-color: rgba(52, 48, 90, 0.1) !important;
+  background: rgba(255, 255, 255, 0.66) !important;
+  box-shadow: inset 0 1px 3px rgba(52, 48, 90, 0.08) !important;
+}
+
+/* --- nav links: soft hover --- */
+html[data-style='faratar'] .site-nav > button:not(.retro-btn):hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: #f1e7d0 !important;
+  box-shadow: none !important;
+}
+html[data-style='faratar']:not(.dark) .site-nav > button:not(.retro-btn):hover {
+  background: rgba(52, 48, 90, 0.05) !important;
+  color: #3b3566 !important;
+}
+
+/* --- buttons: clean glass pill with a soft top light --- */
+html[data-style='faratar'] .retro-btn {
+  border-radius: 999px !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 10px 24px -16px rgba(0, 0, 0, 0.65) !important;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, filter 0.3s ease,
+    background-color 0.3s ease, border-color 0.3s ease !important;
+}
+html[data-style='faratar']:not(.dark) .retro-btn {
+  border-color: rgba(52, 48, 90, 0.14) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 10px 22px -16px rgba(52, 48, 90, 0.32) !important;
+}
+html[data-style='faratar'] .retro-btn:hover {
+  transform: translateY(-2px) !important;
+  filter: brightness(1.04);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 14px 30px -16px rgba(0, 0, 0, 0.7),
+    0 0 22px -12px rgba(201, 162, 92, 0.5) !important;
+}
+html[data-style='faratar'] .retro-btn:active {
+  transform: translateY(0) scale(0.985) !important;
+  filter: brightness(0.98);
+}
+
+/* --- cards & pills: deeply blurred liquid glass with soft clay depth --- */
+html[data-style='faratar'] .neu-card,
+html[data-style='faratar'] .glass-liquid {
+  border-radius: 1.75rem !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  background:
+    radial-gradient(120% 100% at 12% -10%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(155deg, rgba(24, 26, 52, 0.56) 0%, rgba(14, 16, 36, 0.46) 52%, rgba(20, 18, 44, 0.52) 100%) !important;
+  backdrop-filter: blur(38px) saturate(165%) brightness(1.04) !important;
+  -webkit-backdrop-filter: blur(38px) saturate(165%) brightness(1.04) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -10px 24px -18px rgba(0, 0, 0, 0.5),
+    0 24px 56px -30px rgba(0, 0, 0, 0.7) !important;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease, border-color 0.35s ease,
+    background 0.4s ease !important;
+}
+html[data-style='faratar']:not(.dark) .neu-card,
+html[data-style='faratar']:not(.dark) .glass-liquid {
+  border-color: rgba(255, 255, 255, 0.8) !important;
+  background:
+    radial-gradient(120% 100% at 12% -10%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 58%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(250, 248, 252, 0.52) 52%, rgba(246, 243, 250, 0.66) 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -10px 22px -18px rgba(52, 48, 90, 0.14),
+    0 24px 52px -30px rgba(52, 48, 90, 0.34) !important;
+}
+html[data-style='faratar'] .neu-card:hover,
+html[data-style='faratar'] .glass-liquid:hover {
+  transform: translateY(-3px) !important;
+  border-color: rgba(201, 162, 92, 0.42) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 28px 60px -30px rgba(0, 0, 0, 0.78),
+    0 0 32px -18px rgba(167, 139, 250, 0.45) !important;
+}
+html[data-style='faratar']:not(.dark) .neu-card:hover,
+html[data-style='faratar']:not(.dark) .glass-liquid:hover {
+  border-color: rgba(201, 162, 92, 0.5) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 28px 56px -30px rgba(52, 48, 90, 0.4),
+    0 0 28px -18px rgba(167, 139, 250, 0.4) !important;
+}
+html[data-style='faratar'] .retro-card {
+  border-radius: 1.6rem !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  backdrop-filter: blur(30px) saturate(160%);
+  -webkit-backdrop-filter: blur(30px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 20px 46px -28px rgba(0, 0, 0, 0.7) !important;
+}
+html[data-style='faratar']:not(.dark) .retro-card {
+  border-color: rgba(255, 255, 255, 0.8) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 20px 44px -28px rgba(52, 48, 90, 0.3) !important;
+}
+html[data-style='faratar'] .retro-card:hover {
+  transform: translateY(-4px) !important;
+  border-color: rgba(201, 162, 92, 0.38) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 26px 56px -28px rgba(0, 0, 0, 0.75),
+    0 0 30px -16px rgba(167, 139, 250, 0.4) !important;
+}
+html[data-style='faratar']:not(.dark) .retro-card:hover {
+  border-color: rgba(201, 162, 92, 0.45) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 26px 52px -28px rgba(52, 48, 90, 0.36) !important;
+}
+html[data-style='faratar'] .hero-shell .glass-liquid {
+  border-radius: 999px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 8px 20px -16px rgba(0, 0, 0, 0.5) !important;
+}
+html[data-style='faratar']:not(.dark) .hero-shell .glass-liquid {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 8px 20px -16px rgba(52, 48, 90, 0.24) !important;
+}
+
+/* --- panels & inputs: heavier frosted glass --- */
+html[data-style='faratar'] .glass-panel,
+html[data-style='faratar'] .glass-card {
+  border-radius: 1.7rem;
+  border-color: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(40px) saturate(165%) brightness(1.04);
+  -webkit-backdrop-filter: blur(40px) saturate(165%) brightness(1.04);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 24px 58px -30px rgba(0, 0, 0, 0.7);
+}
+html[data-style='faratar']:not(.dark) .glass-panel,
+html[data-style='faratar']:not(.dark) .glass-card {
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 24px 54px -30px rgba(52, 48, 90, 0.32);
+}
+html[data-style='faratar'] .glass-panel-heavy {
+  border-radius: 1.9rem;
+  border-color: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(48px) saturate(170%) brightness(1.05);
+  -webkit-backdrop-filter: blur(48px) saturate(170%) brightness(1.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 30px 70px -32px rgba(0, 0, 0, 0.75);
+}
+html[data-style='faratar']:not(.dark) .glass-panel-heavy {
+  border-color: rgba(255, 255, 255, 0.95);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 30px 66px -34px rgba(52, 48, 90, 0.36);
+}
+html[data-style='faratar'] .glass-input,
+html[data-style='faratar'] .retro-page input:not([type='checkbox']):not([type='radio']):not([type='hidden']):not([type='file']):not([type='range']):not([type='color']),
+html[data-style='faratar'] .retro-page textarea,
+html[data-style='faratar'] .retro-page select {
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.24);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+html[data-style='faratar']:not(.dark) .glass-input,
+html[data-style='faratar']:not(.dark) .retro-page input:not([type='checkbox']):not([type='radio']):not([type='hidden']):not([type='file']):not([type='range']):not([type='color']),
+html[data-style='faratar']:not(.dark) .retro-page textarea,
+html[data-style='faratar']:not(.dark) .retro-page select {
+  border-color: rgba(52, 48, 90, 0.14) !important;
+  box-shadow: inset 0 1px 3px rgba(52, 48, 90, 0.08);
+}
+html[data-style='faratar'] .glass-input:focus-visible,
+html[data-style='faratar'] .retro-page input:focus-visible,
+html[data-style='faratar'] .retro-page textarea:focus-visible,
+html[data-style='faratar'] .retro-page select:focus-visible {
+  outline: none;
+  border-color: rgba(167, 139, 250, 0.65) !important;
+  box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.16), inset 0 1px 3px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* --- hero: calm layered glass stage --- */
+html[data-style='faratar'] .hero-shell,
+html[data-style='faratar'].dark .hero-shell {
+  background:
+    radial-gradient(640px 420px at 18% 50%, rgba(124, 96, 232, 0.22), transparent 64%),
+    radial-gradient(560px 380px at 84% 4%, rgba(96, 165, 250, 0.12), transparent 62%),
+    linear-gradient(150deg, rgba(18, 20, 42, 0.86) 0%, rgba(10, 11, 26, 0.9) 55%, rgba(22, 16, 42, 0.86) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 30px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -18px 36px -28px rgba(0, 0, 0, 0.5),
+    0 40px 90px -44px rgba(0, 0, 0, 0.8),
+    0 0 60px -34px rgba(124, 96, 232, 0.5) !important;
+  backdrop-filter: blur(32px) saturate(160%);
+  -webkit-backdrop-filter: blur(32px) saturate(160%);
+}
+html[data-style='faratar']:not(.dark) .hero-shell {
+  background:
+    radial-gradient(640px 420px at 18% 50%, rgba(139, 122, 236, 0.14), transparent 64%),
+    radial-gradient(560px 380px at 84% 4%, rgba(125, 190, 250, 0.16), transparent 62%),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.86), rgba(247, 244, 252, 0.78)) !important;
+  border-color: rgba(255, 255, 255, 0.9) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 36px 80px -46px rgba(52, 48, 90, 0.38),
+    0 0 46px -28px rgba(167, 139, 250, 0.3) !important;
+}
+html[data-style='faratar'] .hero-shell:hover { border-color: rgba(201, 162, 92, 0.4) !important; }
+html[data-style='faratar'].dark .hero-shell h1 span {
+  background-image: linear-gradient(90deg, #e7cf9f, #c4b5fd, #f0c9a0) !important;
+}
+
+/* --- hero floating chips & scene labels: light glass pills --- */
+html[data-style='faratar'] .hero-chip {
+  border-radius: 999px;
+  border-color: rgba(255, 255, 255, 0.14);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 50%),
+    rgba(16, 18, 38, 0.7);
+  color: #efe9dc;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 14px 30px -18px rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+}
+html[data-style='faratar']:not(.dark) .hero-chip {
+  background: linear-gradient(180deg, #ffffff, rgba(250, 248, 244, 0.86));
+  border-color: rgba(52, 48, 90, 0.1);
+  color: #2f2a55;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 14px 28px -18px rgba(52, 48, 90, 0.34);
+}
+html[data-style='faratar'] .mat-chip {
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 50%),
+    rgba(17, 19, 40, 0.74);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 14px 28px -16px rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+}
+html[data-style='faratar']:not(.dark) .mat-chip {
+  color: #2f2a55;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(250, 248, 244, 0.78));
+  border-color: rgba(52, 48, 90, 0.1);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 14px 26px -18px rgba(52, 48, 90, 0.34);
+}
+
+/* --- floating support pill & drawer --- */
+html[data-style='faratar'] .floating-support {
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #5b46c8 0%, #7c5fd6 46%, #c9a25c 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 16px 36px -16px rgba(54, 38, 130, 0.75),
+    0 0 24px -12px rgba(201, 162, 92, 0.5) !important;
+}
+html[data-style='faratar'] .floating-support:hover {
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 20px 42px -16px rgba(54, 38, 130, 0.8),
+    0 0 30px -10px rgba(201, 162, 92, 0.6) !important;
+}
+html[data-style='faratar'] .site-drawer {
+  border-start-end-radius: 1.75rem;
+  border-end-end-radius: 1.75rem;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  backdrop-filter: blur(42px) saturate(170%);
+  -webkit-backdrop-filter: blur(42px) saturate(170%);
+  box-shadow: -30px 0 80px -36px rgba(0, 0, 0, 0.7);
+}
+html[data-style='faratar'].dark .site-drawer {
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(124, 96, 232, 0.18), transparent 60%),
+    linear-gradient(165deg, rgba(18, 20, 42, 0.92), rgba(8, 9, 20, 0.94)) !important;
+}
+html[data-style='faratar']:not(.dark) .site-drawer {
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(167, 139, 250, 0.14), transparent 60%),
+    linear-gradient(165deg, rgba(255, 255, 255, 0.9), rgba(247, 244, 252, 0.86)) !important;
+}
+
+/* --- footer: deep obsidian glass panel with warm gold accents --- */
+html[data-style='faratar'] .site-footer {
+  margin: 4.5rem 0.9rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 2rem;
+  background:
+    radial-gradient(700px 300px at 85% 0%, rgba(124, 96, 232, 0.2), transparent 64%),
+    radial-gradient(600px 300px at 10% 100%, rgba(201, 162, 92, 0.14), transparent 64%),
+    linear-gradient(170deg, rgba(16, 18, 38, 0.9), rgba(8, 9, 20, 0.94)) !important;
+  backdrop-filter: blur(36px) saturate(160%);
+  -webkit-backdrop-filter: blur(36px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 40px 90px -50px rgba(0, 0, 0, 0.8),
+    0 0 60px -36px rgba(124, 96, 232, 0.4) !important;
+  color: #d9d6e6;
+}
+html[data-style='faratar'] .site-footer .retro-scanlines-light,
+html[data-style='faratar'] .site-footer .retro-dots {
+  display: none !important;
+}
+html[data-style='faratar'] .site-footer .retro-stripes {
+  height: 2px;
+  width: 2.25rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #c9a25c, rgba(201, 162, 92, 0));
+}
+html[data-style='faratar'] .site-footer > .retro-stripes {
+  display: none !important;
+}
+html[data-style='faratar'] .site-footer .inline-flex.bg-white {
+  border-radius: 1.25rem;
+  box-shadow:
+    0 14px 30px -16px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 #ffffff;
+}
+html[data-style='faratar'] .site-footer span.rounded-full {
+  border-color: rgba(201, 162, 92, 0.28);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e9e1cd;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+html[data-style='faratar'] .site-footer button:hover,
+html[data-style='faratar'] .site-footer a:hover {
+  color: #e7cf9f !important;
+}
+html[data-style='faratar'] .site-footer-badges {
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 1.5rem !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+html[data-style='faratar'] .site-footer-badges a {
+  border-radius: 1rem;
+  box-shadow:
+    0 10px 24px -14px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 #ffffff;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+html[data-style='faratar'] .site-footer-badges a:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 16px 30px -14px rgba(0, 0, 0, 0.7),
+    0 0 0 2px rgba(201, 162, 92, 0.6);
+}
+html[data-style='faratar'] .site-footer-bottom {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #9a96b0;
+}
+
+@media (max-width: 639px) {
+  html[data-style='faratar'] .site-footer { margin-inline: 0.6rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-style='faratar'] .retro-page::before { animation: none !important; }
 }

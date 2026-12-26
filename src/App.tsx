@@ -1,17 +1,24 @@
-import React, { useCallback, useState, useEffect } from 'react';
+import React, { Suspense, lazy, useCallback, useRef, useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Home from './components/Home';
-import Valuation from './components/Valuation';
-import SupportTickets from './components/SupportTickets';
-import RulesPage from './components/RulesPage';
-import Dashboards from './components/Dashboards';
-import Escrow from './components/Escrow';
-import Chatbot from './components/Chatbot';
-import StatusPage from './components/StatusPage';
-import UserProfile from './components/UserProfile';
-import AdminPanel from './components/AdminPanel';
-import AiAssistant from './components/AiAssistant';
-import EscrowCaseView from './components/EscrowCaseView';
+
+// Every other tab lives in its own chunk, so the first paint only loads the home page.
+const Valuation = lazy(() => import('./components/Valuation'));
+const SupportTickets = lazy(() => import('./components/SupportTickets'));
+const RulesPage = lazy(() => import('./components/RulesPage'));
+const Escrow = lazy(() => import('./components/Escrow'));
+const Chatbot = lazy(() => import('./components/Chatbot'));
+const StatusPage = lazy(() => import('./components/StatusPage'));
+const UserProfile = lazy(() => import('./components/UserProfile'));
+const AdminPanel = lazy(() => import('./components/AdminPanel'));
+const AiAssistant = lazy(() => import('./components/AiAssistant'));
+const EscrowCaseView = lazy(() => import('./components/EscrowCaseView'));
+
+const tabFallback = (
+  <div className="flex min-h-[45vh] items-center justify-center" role="status" aria-live="polite">
+    <span className="h-8 w-8 animate-spin rounded-full border-2 border-indigo-500/30 border-t-indigo-500" />
+  </div>
+);
 import { PricingFormulas } from './types';
 import { ValuationTicket } from './data';
 import { isAdminPath, isAdminRole, sitePath } from './lib/auth';
@@ -37,7 +44,9 @@ import {
 export default function App() {
   // Global View Settings
   const [currentTab, setCurrentTab] = useState<string>('home'); // Now defaults to the stunning new Home Page!
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const [showBackToTop, setShowBackToTop] = useState(false);
+  const scrollBarRef = useRef<HTMLDivElement | null>(null);
+  const lastTicketsJsonRef = useRef('');
   const [activeCaseId, setActiveCaseId] = useState<string | null>(() => {
     const match = window.location.pathname.match(/^\/cases\/([A-Za-z0-9-]+)/);
     return match ? match[1] : null;
@@ -91,7 +100,7 @@ export default function App() {
     localStorage.setItem('isFarsi', String(isFarsi));
   }, [isFarsi]);
 
-  // Visual design style: material, fantasy (illustrated), parallax or minimal
+  // Visual design style: material, faratar (mixed glass/clay/skeuomorphic), fantasy (illustrated), parallax or minimal
   const [designStyle, setDesignStyle] = useState<DesignStyle>(() => {
     const saved = localStorage.getItem('designStyle');
     return isDesignStyle(saved) ? saved : DEFAULT_DESIGN_STYLE;
@@ -198,7 +207,12 @@ export default function App() {
       const res = await fetch('/api/tickets');
       if (res.ok) {
         const data = await res.json();
-        setTickets(data);
+        const next = JSON.stringify(data);
+        // Only update state when the data really changed, so the page does not re-render for nothing.
+        if (next !== lastTicketsJsonRef.current) {
+          lastTicketsJsonRef.current = next;
+          setTickets(data);
+        }
       }
     } catch (e) {
       console.error('Error fetching tickets:', e);
@@ -233,9 +247,54 @@ export default function App() {
 
     loadInitialData();
 
-    // Polling interval every 3 seconds to sync messages/tickets in real time
-    const interval = setInterval(fetchTickets, 3000);
-    return () => clearInterval(interval);
+    // Poll quietly in the background and pause while the tab is hidden.
+    const interval = setInterval(() => {
+      if (!document.hidden) fetchTickets();
+    }, 15000);
+    const onVisibility = () => {
+      if (!document.hidden) fetchTickets();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
+
+  // Warm up the other tab chunks while the browser is idle, so switching tabs feels instant.
+  useEffect(() => {
+    const loaders = [
+      () => import('./components/Valuation'),
+      () => import('./components/Escrow'),
+      () => import('./components/SupportTickets'),
+      () => import('./components/RulesPage'),
+      () => import('./components/Chatbot'),
+      () => import('./components/AiAssistant'),
+      () => import('./components/StatusPage'),
+      () => import('./components/UserProfile'),
+      () => import('./components/AdminPanel'),
+      () => import('./components/EscrowCaseView'),
+    ];
+    let cancelled = false;
+    const run = () => {
+      if (cancelled) return;
+      loaders.forEach((load) => {
+        load().catch(() => {});
+      });
+    };
+    const ric = (window as any).requestIdleCallback as
+      | ((cb: () => void, opts?: { timeout: number }) => number)
+      | undefined;
+    const cic = (window as any).cancelIdleCallback as ((id: number) => void) | undefined;
+    let timer = 0;
+    let idleId = 0;
+    if (ric) idleId = ric(run, { timeout: 2500 });
+    else timer = window.setTimeout(run, 400);
+    return () => {
+      cancelled = true;
+      if (ric) cic?.(idleId);
+      else clearTimeout(timer);
+    };
   }, []);
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
@@ -695,13 +754,25 @@ export default function App() {
 
   useEffect(() => {
     let raf = 0;
+    let lastPct = -1;
+    let lastShow = false;
     const onScroll = () => {
       if (raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0;
         const el = document.documentElement;
         const max = el.scrollHeight - window.innerHeight;
-        setScrollProgress(max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0);
+        const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+        // Write the progress bar straight to the DOM instead of re-rendering the whole app.
+        if (scrollBarRef.current && Math.abs(pct - lastPct) > 0.1) {
+          lastPct = pct;
+          scrollBarRef.current.style.width = `${pct.toFixed(2)}%`;
+        }
+        const show = pct > 10;
+        if (show !== lastShow) {
+          lastShow = show;
+          setShowBackToTop(show);
+        }
       });
     };
     onScroll();
@@ -831,7 +902,11 @@ export default function App() {
       );
     }
 
-    return <AdminPanel userEmail={userEmail} isFarsi={isFarsi} onLogout={handleLogout} isDarkMode={isDarkMode} />;
+    return (
+      <Suspense fallback={tabFallback}>
+        <AdminPanel userEmail={userEmail} isFarsi={isFarsi} onLogout={handleLogout} isDarkMode={isDarkMode} />
+      </Suspense>
+    );
   }
 
   return (
@@ -840,8 +915,8 @@ export default function App() {
     >
       <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-[70] h-[3px]">
         <div
+          ref={scrollBarRef}
           className="h-full bg-gradient-to-r from-fuchsia-500 via-indigo-500 to-cyan-400 transition-[width] duration-150 ease-out"
-          style={{ width: `${scrollProgress}%` }}
         />
       </div>
       <a
@@ -853,9 +928,9 @@ export default function App() {
 
       {currentTab !== 'home' && (
         <>
-          <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-600/10 blur-[120px] pointer-events-none animate-pulse" />
+          <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-600/10 blur-[120px] pointer-events-none" />
           <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-purple-600/10 blur-[120px] pointer-events-none" />
-          <div className="absolute top-[40%] right-[20%] w-[35%] h-[35%] rounded-full bg-blue-600/5 blur-[100px] pointer-events-none animate-float" />
+          <div className="absolute top-[40%] right-[20%] w-[35%] h-[35%] rounded-full bg-blue-600/5 blur-[100px] pointer-events-none" />
         </>
       )}
 
@@ -885,6 +960,7 @@ export default function App() {
 
       {/* Main Viewport */}
       <main id="main-content" className="mx-auto max-w-7xl px-3 py-5 sm:px-6 sm:py-8 relative z-10">
+        <Suspense fallback={tabFallback}>
         {activeCaseId ? (
           <EscrowCaseView
             caseId={activeCaseId}
@@ -969,6 +1045,7 @@ export default function App() {
               )}
           </>
         )}
+        </Suspense>
       </main>
 
       {/* Floating quick support (hidden on the AI page and on the support chat tab: they have their own chat) */}
@@ -995,7 +1072,7 @@ export default function App() {
       )}
 
       {/* Back to top, shows after the first scroll */}
-      {scrollProgress > 10 && !hideFloatingButtons && (
+      {showBackToTop && !hideFloatingButtons && (
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
@@ -1009,7 +1086,7 @@ export default function App() {
 
       <footer
         dir={isFarsi ? 'rtl' : 'ltr'}
-        className="relative z-10 mt-20 overflow-hidden border-t border-white/10 bg-gradient-to-b from-slate-950 via-[#0b1020] to-slate-950 text-slate-300"
+        className="site-footer relative z-10 mt-20 overflow-hidden border-t border-white/10 bg-gradient-to-b from-slate-950 via-[#0b1020] to-slate-950 text-slate-300"
       >
         <div className="h-1.5 w-full retro-stripes" />
         <div
@@ -1158,7 +1235,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="mt-8 flex flex-col gap-4 rounded-3xl border border-white/10 bg-white/5 px-4 py-4 sm:mt-10 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-5">
+          <div className="site-footer-badges mt-8 flex flex-col gap-4 rounded-3xl border border-white/10 bg-white/5 px-4 py-4 sm:mt-10 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-5">
             <p className="text-center text-xs font-black text-white sm:text-start">
               {isFarsi ? 'نمادهای اعتماد و پرداخت' : 'Trust and payment badges'}
             </p>
@@ -1201,7 +1278,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="mt-6 flex flex-col items-center justify-between gap-2.5 border-t border-white/10 py-5 text-center text-xs text-slate-500 sm:flex-row sm:py-6 sm:text-start">
+          <div className="site-footer-bottom mt-6 flex flex-col items-center justify-between gap-2.5 border-t border-white/10 py-5 text-center text-xs text-slate-500 sm:flex-row sm:py-6 sm:text-start">
             <p>
               {isFarsi
                 ? '© ۲۰۲۶ ایران اکانت (ایران کالیبر). تمامی حقوق محفوظ است.'

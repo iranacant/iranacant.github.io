@@ -327,7 +327,7 @@ export default function AdminPanel({ userEmail, isFarsi, onLogout, isDarkMode }:
       }
 
       // 17. Fetch Escrow Cases
-      const resCases = await fetch('/api/cases');
+      const resCases = await fetch(`/api/cases?email=${encodeURIComponent(userEmail)}`);
       if (resCases.ok) {
         const cases = await resCases.json();
         setCasesList(cases);
@@ -2051,7 +2051,7 @@ export default function AdminPanel({ userEmail, isFarsi, onLogout, isDarkMode }:
               <button
                 onClick={async () => {
                   try {
-                    const r = await fetch('/api/cases');
+                    const r = await fetch(`/api/cases?email=${encodeURIComponent(userEmail)}`);
                     if (r.ok) {
                       const d = await r.json();
                       setCasesList(d);

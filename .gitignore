@@ -15,3 +15,8 @@ uploads/
 # Local runtime files
 dev-server.err.log
 dev-server.log
+
+# Laravel backend
+backend/.php/
+backend/composer.phar
+backups/

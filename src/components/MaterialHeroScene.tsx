@@ -59,6 +59,7 @@ export default function MaterialHeroScene({ isFarsi }: MaterialHeroSceneProps) {
             alt=""
             draggable={false}
             decoding="async"
+            fetchPriority="high"
             className="mat-scene-layer mat-float-slow"
           />
         </div>
@@ -68,6 +69,7 @@ export default function MaterialHeroScene({ isFarsi }: MaterialHeroSceneProps) {
             alt=""
             draggable={false}
             decoding="async"
+            fetchPriority="high"
             className="mat-scene-emblem-img mat-float-slower"
           />
         </div>

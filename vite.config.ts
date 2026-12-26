@@ -13,6 +13,18 @@ export default defineConfig(() => {
       },
     },
     server: {
+      // In development the Laravel backend runs on port 8000 and Vite proxies
+      // every API / upload request to it, so the front-end keeps same-origin URLs.
+      proxy: {
+        '/api': {
+          target: process.env.LARAVEL_URL || 'http://127.0.0.1:8000',
+          changeOrigin: false,
+        },
+        '/uploads': {
+          target: process.env.LARAVEL_URL || 'http://127.0.0.1:8000',
+          changeOrigin: false,
+        },
+      },
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modifyâfile watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',

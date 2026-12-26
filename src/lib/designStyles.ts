@@ -1,4 +1,4 @@
-export type DesignStyle = 'material' | 'fantasy' | 'parallax' | 'minimal';
+export type DesignStyle = 'material' | 'faratar' | 'fantasy' | 'parallax' | 'minimal';
 
 export interface DesignStyleOption {
   id: DesignStyle;
@@ -15,6 +15,13 @@ export const DESIGN_STYLES: DesignStyleOption[] = [
     en: 'Material',
     descFa: 'گوشه‌های نرم، سایه‌های تمیز',
     descEn: 'Soft corners, clean shadows',
+  },
+  {
+    id: 'faratar',
+    fa: 'فراتر',
+    en: 'Beyond',
+    descFa: 'شیشه مایع، خاک رس، بافت واقعی و عمق سه‌بعدی',
+    descEn: 'Liquid glass, clay, real textures and 3D depth',
   },
   {
     id: 'fantasy',
@@ -43,4 +50,9 @@ export const DEFAULT_DESIGN_STYLE: DesignStyle = 'material';
 
 export function isDesignStyle(value: unknown): value is DesignStyle {
   return DESIGN_STYLES.some((style) => style.id === value);
+}
+
+/** Material and Faratar share the Material header layout (search bar, theme switch). */
+export function usesMaterialHeader(style: DesignStyle): boolean {
+  return style === 'material' || style === 'faratar';
 }

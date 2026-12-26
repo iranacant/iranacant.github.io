@@ -24,7 +24,7 @@ import {
 } from 'lucide-react';
 import SiteLogo from './SiteLogo';
 import FantasyAvatar from './FantasyAvatar';
-import { DESIGN_STYLES, type DesignStyle } from '../lib/designStyles';
+import { DESIGN_STYLES, usesMaterialHeader, type DesignStyle } from '../lib/designStyles';
 import { gamesList } from '../gamesData';
 
 const GAME_ALIASES: Record<string, string> = {
@@ -371,7 +371,7 @@ export default function Navbar({
             </nav>
 
             {/* Material style: glass search bar with filter menu */}
-            {designStyle === 'material' && (
+            {usesMaterialHeader(designStyle) && (
               <form
                 role="search"
                 onSubmit={handleNavSearch}
@@ -492,7 +492,7 @@ export default function Navbar({
               </div>
 
               {/* Day / night sliding switch */}
-              <div className={designStyle === 'material' ? 'flex shrink-0' : 'hidden shrink-0 md:flex'}>
+              <div className={usesMaterialHeader(designStyle) ? 'flex shrink-0' : 'hidden shrink-0 md:flex'}>
                 <ThemeSwitch isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} isFarsi={isFarsi} />
               </div>
 
